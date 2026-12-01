@@ -1,10 +1,7 @@
 export type SortAlgorithm = 'insertion' | 'quick' | 'merge'
 
 // Insertion sort insère chaque élément à sa place dans la partie déjà triée du tableau.
-export function insertionSort<T>(
-  arr: T[],
-  compare: (a: T, b: T) => number
-): T[] {
+export function insertionSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
   const sorted = [...arr]
 
   for (let index = 1; index < sorted.length; index += 1) {

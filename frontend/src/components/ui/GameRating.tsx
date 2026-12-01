@@ -99,7 +99,10 @@ export function GameRating(props: GameRatingProps) {
         {t('rating.title')}
       </h2>
 
-      <Show when={ready()} fallback={<p class="text-mist/70 mt-3 text-sm">{t('rating.checkingUser')}</p>}>
+      <Show
+        when={ready()}
+        fallback={<p class="text-mist/70 mt-3 text-sm">{t('rating.checkingUser')}</p>}
+      >
         <Show
           when={user()}
           fallback={
@@ -137,7 +140,7 @@ export function GameRating(props: GameRatingProps) {
                       setError('')
                       setMessage('')
                     }}
-                    class={`rounded-sm px-1 text-3xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua disabled:cursor-wait ${displayedRating() >= score ? 'text-aqua' : 'text-mist/30 hover:text-aqua/70'}`}
+                    class={`focus-visible:outline-aqua rounded-sm px-1 text-3xl transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait ${displayedRating() >= score ? 'text-aqua' : 'text-mist/30 hover:text-aqua/70'}`}
                   >
                     <span aria-hidden="true">★</span>
                   </button>
@@ -169,15 +172,21 @@ export function GameRating(props: GameRatingProps) {
                 </button>
               </Show>
               <Show when={isLoading()}>
-                <span class="text-mist/60 text-sm" role="status">{t('rating.loading')}</span>
+                <span class="text-mist/60 text-sm" role="status">
+                  {t('rating.loading')}
+                </span>
               </Show>
             </div>
 
             <Show when={error()}>
-              <p class="text-red-300 mt-3 text-sm" role="alert">{error()}</p>
+              <p class="text-sun mt-3 text-sm" role="alert">
+                {error()}
+              </p>
             </Show>
             <Show when={message()}>
-              <p class="text-mist/70 mt-3 text-sm" role="status">{message()}</p>
+              <p class="text-mist/70 mt-3 text-sm" role="status">
+                {message()}
+              </p>
             </Show>
           </div>
         </Show>

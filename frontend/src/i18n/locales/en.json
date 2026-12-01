@@ -6,7 +6,9 @@
   "common": {
     "soon": "Coming soon",
     "skipToContent": "Skip to main content",
-    "coverAlt": "{game} cover art"
+    "coverAlt": "{game} cover art",
+    "backHome": "Back to home",
+    "notFound": "Page not found"
   },
   "navbar": {
     "brandTagline": "Game journal",
@@ -107,7 +109,11 @@
     "emailTaken": "This email is already in use.",
     "invalidCredentials": "Incorrect email or password.",
     "throttle": "Too many attempts. Try again in a minute.",
-    "unavailable": "The authentication server is not responding."
+    "unavailable": "The authentication server is not responding.",
+    "namePlaceholder": "Your name",
+    "emailPlaceholder": "Your email address",
+    "passwordPlaceholder": "Password",
+    "passwordConfirmationPlaceholder": "Confirm password"
   },
   "catalog": {
     "loading": "Loading game catalogue...",
@@ -144,5 +150,12 @@
     "projectStatus": "Work in progress",
     "coversNotice": "Official cover art shown for demonstration purposes.",
     "rights": "© {year} Replay — non-commercial student project."
+  },
+  "game": {
+    "loading": "Loading game...",
+    "error": "Unable to load this game.",
+    "notFound": "Game not found",
+    "back": "Back",
+    "noSummary": "No description available."
   }
 }

@@ -5,11 +5,7 @@ export function LanguageSwitcher() {
   const { locale, setLocale, t } = useI18n()
 
   return (
-    <div
-      role="group"
-      aria-label={t('navbar.languageSwitch')}
-      class="flex items-center gap-1.5"
-    >
+    <div role="group" aria-label={t('navbar.languageSwitch')} class="flex items-center gap-1.5">
       <For each={locales}>
         {(code, index) => (
           <span class="contents">

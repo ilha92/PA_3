@@ -44,17 +44,6 @@ export function Discovery(props: DiscoveryProps) {
       ? genres().filter((genre) => genre.toLocaleLowerCase(locale()).includes(searchText))
       : genres()
   }
-  const filterByGenre = (gameList: Game[], selected: string[], currentLocale: string) =>
-    selected.length > 0
-      ? gameList.filter((game) =>
-          game.genres.some((gameGenre) =>
-            selected.some(
-              (genre) =>
-                gameGenre.localeCompare(genre, currentLocale, { sensitivity: 'base' }) === 0,
-            ),
-          ),
-        )
-      : gameList
   const featuredRating = () =>
     featured()?.rating?.toLocaleString(locale(), {
       minimumFractionDigits: 1,
@@ -64,7 +53,6 @@ export function Discovery(props: DiscoveryProps) {
   createEffect(() => {
     const currentQuery = query().trim()
     const currentGenres = selectedGenres()
-    const currentLocale = locale()
     const currentPage = page()
 
     if (!showResults()) return
@@ -74,10 +62,7 @@ export function Discovery(props: DiscoveryProps) {
     setSearchFailed(false)
 
     const request = currentQuery
-      ? searchGamesFromApi(currentQuery, controller.signal).then((games) => {
-          const matches = filterByGenre(games, currentGenres, currentLocale)
-          return { games: matches, total: matches.length, lastPage: 1 }
-        })
+      ? searchGamesFromApi(currentQuery, currentPage, currentGenres, controller.signal)
       : getGamePage(currentPage, currentGenres, controller.signal)
 
     request
