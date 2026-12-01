@@ -19,7 +19,8 @@
     "signUp": "Inscription",
     "signOut": "Déconnexion",
     "languageSwitch": "Changer de langue",
-    "primaryNav": "Navigation principale"
+    "primaryNav": "Navigation principale",
+    "library": "Ma bibliothèque"
   },
   "hero": {
     "eyebrow": "Découvrir · Noter · Archiver",
@@ -157,5 +158,44 @@
     "notFound": "Jeu introuvable",
     "back": "Retour",
     "noSummary": "Aucune description disponible."
+  },
+  "tracking": {
+    "title": "Suivi du jeu",
+    "signInPrompt": "Connecte-toi pour ajouter ce jeu à ta bibliothèque.",
+    "statusLabel": "Où en es-tu avec ce jeu ?",
+    "reviewLabel": "Ton avis (facultatif)",
+    "reviewPlaceholder": "Ce que tu as pensé du jeu...",
+    "save": "Enregistrer",
+    "remove": "Retirer de ma bibliothèque",
+    "saved": "Ton suivi a été enregistré.",
+    "removed": "Le jeu a été retiré de ta bibliothèque.",
+    "error": "Une erreur est survenue. Réessaie.",
+    "loading": "Chargement...",
+    "status": {
+      "envie": "Envie d’y jouer",
+      "en_cours": "En cours",
+      "termine": "Terminé",
+      "abandonne": "Abandonné"
+    }
+  },
+  "library": {
+    "meta": "Ma bibliothèque — Replay",
+    "eyebrow": "Mon journal",
+    "title": "Ma bibliothèque",
+    "all": "Tous",
+    "empty": "Aucun jeu ici pour le moment. Ajoute des jeux depuis leur fiche.",
+    "loading": "Chargement de ta bibliothèque...",
+    "error": "Impossible de charger ta bibliothèque.",
+    "signInPrompt": "Connecte-toi pour voir ta bibliothèque."
+  },
+  "reviews": {
+    "title": "Avis des joueurs",
+    "empty": "Aucun avis pour le moment. Sois le premier à donner le tien !",
+    "loading": "Chargement des avis...",
+    "error": "Impossible de charger les avis.",
+    "like": "Aimer l’avis de {author}",
+    "unlike": "Ne plus aimer l’avis de {author}",
+    "signInToLike": "Connecte-toi pour aimer cet avis",
+    "likeError": "Impossible d’enregistrer ton « J’aime ». Réessaie."
   }
 }
