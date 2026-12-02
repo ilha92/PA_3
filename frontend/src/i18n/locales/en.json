@@ -19,7 +19,8 @@
     "signUp": "Sign up",
     "signOut": "Sign out",
     "languageSwitch": "Change language",
-    "primaryNav": "Main navigation"
+    "primaryNav": "Main navigation",
+    "library": "My library"
   },
   "hero": {
     "eyebrow": "Discover · Rate · Archive",
@@ -157,5 +158,44 @@
     "notFound": "Game not found",
     "back": "Back",
     "noSummary": "No description available."
+  },
+  "tracking": {
+    "title": "Game tracking",
+    "signInPrompt": "Sign in to add this game to your library.",
+    "statusLabel": "Where are you with this game?",
+    "reviewLabel": "Your review (optional)",
+    "reviewPlaceholder": "What you thought of the game...",
+    "save": "Save",
+    "remove": "Remove from my library",
+    "saved": "Your tracking has been saved.",
+    "removed": "The game has been removed from your library.",
+    "error": "Something went wrong. Try again.",
+    "loading": "Loading...",
+    "status": {
+      "envie": "Want to play",
+      "en_cours": "Playing",
+      "termine": "Finished",
+      "abandonne": "Dropped"
+    }
+  },
+  "library": {
+    "meta": "My library — Replay",
+    "eyebrow": "My journal",
+    "title": "My library",
+    "all": "All",
+    "empty": "No games here yet. Add games from their page.",
+    "loading": "Loading your library...",
+    "error": "Unable to load your library.",
+    "signInPrompt": "Sign in to see your library."
+  },
+  "reviews": {
+    "title": "Player reviews",
+    "empty": "No reviews yet. Be the first to share yours!",
+    "loading": "Loading reviews...",
+    "error": "Unable to load reviews.",
+    "like": "Like {author}’s review",
+    "unlike": "Unlike {author}’s review",
+    "signInToLike": "Sign in to like this review",
+    "likeError": "Unable to save your like. Try again."
   }
 }

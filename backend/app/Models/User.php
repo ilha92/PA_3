@@ -16,12 +16,16 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
     public function gameRatings(): HasMany
     {
         return $this->hasMany(GameRating::class);
+    }
+
+    public function gameTrackings(): HasMany
+    {
+        return $this->hasMany(GameTracking::class);
     }
 
     /**
