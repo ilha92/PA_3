@@ -54,7 +54,7 @@ export function Navbar() {
         over = false
       }}
       onFocusIn={() => setHidden(false)}
-      class="fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-editorial"
+      class="ease-editorial fixed inset-x-0 top-0 z-50 transition-transform duration-500"
       classList={{ '-translate-y-full': hidden() }}
     >
       <div

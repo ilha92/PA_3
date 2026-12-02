@@ -6,7 +6,9 @@
   "common": {
     "soon": "Bientôt disponible",
     "skipToContent": "Aller au contenu principal",
-    "coverAlt": "Jaquette de {game}"
+    "coverAlt": "Jaquette de {game}",
+    "backHome": "Retour à l’accueil",
+    "notFound": "Page introuvable"
   },
   "navbar": {
     "brandTagline": "Journal de jeu",
@@ -107,7 +109,11 @@
     "emailTaken": "Cet e-mail est déjà utilisé.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "throttle": "Trop de tentatives. Réessaie dans une minute.",
-    "unavailable": "Le serveur d'authentification ne répond pas."
+    "unavailable": "Le serveur d'authentification ne répond pas.",
+    "namePlaceholder": "Ton nom",
+    "emailPlaceholder": "Ton adresse e-mail",
+    "passwordPlaceholder": "Mot de passe",
+    "passwordConfirmationPlaceholder": "Confirmation du mot de passe"
   },
   "catalog": {
     "loading": "Chargement du catalogue...",
@@ -144,5 +150,12 @@
     "projectStatus": "Version de travail",
     "coversNotice": "Jaquettes officielles utilisées à titre de démonstration.",
     "rights": "© {year} Replay — projet étudiant sans but commercial."
+  },
+  "game": {
+    "loading": "Chargement du jeu...",
+    "error": "Impossible de charger le jeu.",
+    "notFound": "Jeu introuvable",
+    "back": "Retour",
+    "noSummary": "Aucune description disponible."
   }
 }

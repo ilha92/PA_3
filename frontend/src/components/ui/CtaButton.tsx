@@ -24,11 +24,14 @@ export function CtaButton(props: CtaButtonProps) {
     ].join(' ')
 
   return (
-    <Show when={props.href} fallback={
-      <button type="button" aria-disabled="true" title={t('common.soon')} class={className()}>
-        {props.label}
-      </button>
-    }>
+    <Show
+      when={props.href}
+      fallback={
+        <button type="button" aria-disabled="true" title={t('common.soon')} class={className()}>
+          {props.label}
+        </button>
+      }
+    >
       <A href={props.href ?? '/'} class={className()}>
         {props.label}
       </A>

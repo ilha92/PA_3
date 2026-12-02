@@ -43,7 +43,11 @@ export function AuthProvider(props: { children: JSX.Element }) {
     }
   }
 
-  async function register(name: string, email: string, password: string): Promise<AuthProblem | null> {
+  async function register(
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<AuthProblem | null> {
     try {
       await registerRequest(name, email, password)
       setUser(await currentUser())

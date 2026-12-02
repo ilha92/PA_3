@@ -20,11 +20,7 @@ class GameController extends Controller
         $games = Game::query()
             ->withAvg('ratings', 'score')
             ->withCount('ratings')
-            ->when($validated['genres'] ?? [], fn ($query, $genres) => $query->where(function ($query) use ($genres) {
-                foreach ($genres as $genre) {
-                    $query->orWhereJsonContains('genres', $genre);
-                }
-            }))
+            ->withAnyGenre($validated['genres'] ?? [])
             ->orderBy('id')
             ->paginate(20);
 
