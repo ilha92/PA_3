@@ -1,0 +1,46 @@
+# Production : docker compose -f compose.prod.yaml --env-file .env.production up -d --build
+name: pa3-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?DB_DATABASE manquant dans .env.production}
+      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME manquant dans .env.production}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env.production}
+    # Aucun port publié : seule la couche backend peut joindre la base.
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}']
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      target: backend-prod
+    restart: unless-stopped
+    # Les secrets viennent du fichier du serveur, jamais de l'image.
+    env_file: .env.production
+    volumes:
+      # Sessions et logs Laravel conservés entre deux redémarrages.
+      - backend-storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: frontend-prod
+    restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-80}:80'
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+  backend-storage:
