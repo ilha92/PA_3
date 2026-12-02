@@ -25,3 +25,34 @@ EXPOSE 5173
 # Le code est monte en volume : on installe les dependances au demarrage.
 # `npm ci` plutot que `npm install` pour ne jamais modifier le lockfile.
 CMD ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+# ---------------------------------------------------------------------------
+# Production : backend Laravel avec PHP-FPM (nginx lui envoie les requêtes).
+# ---------------------------------------------------------------------------
+FROM php:8.4-fpm AS backend-prod
+
+# libpq pour pdo_pgsql, git et unzip pour Composer.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libpq-dev git unzip \
+  && docker-php-ext-install pdo_pgsql opcache \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# On installe d'abord les dépendances : cette étape est gardée en cache si composer.json ne change pas.
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader
+
+# Puis on copie le code (le .env est exclu par .dockerignore) et on finalise l'autoloader.
+COPY backend/ ./
+RUN composer dump-autoload --no-dev --optimize \
+  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+  && chown -R www-data:www-data storage bootstrap/cache
+
+USER www-data
+
+EXPOSE 9000
+
+# Au démarrage, on met en cache la config et les routes avec les variables du serveur, puis on lance PHP-FPM.
+CMD ["sh", "-c", "php artisan config:cache && php artisan route:cache && php-fpm"]
