@@ -26,6 +26,11 @@ class Game extends Model
         return $this->hasMany(GameRating::class);
     }
 
+    public function trackings(): HasMany
+    {
+        return $this->hasMany(GameTracking::class);
+    }
+
     /**
      * Garde les jeux qui ont au moins un des genres demandes.
      *

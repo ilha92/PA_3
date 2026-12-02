@@ -20,7 +20,7 @@ export async function sendWithSession(
   body?: unknown,
 ): Promise<Response> {
   const csrf = await fetch(`${apiOrigin}/sanctum/csrf-cookie`, { credentials: 'include' })
-  if (!csrf.ok) throw new Error('Unable to fetch the CSRF cookie')
+  if (!csrf.ok) throw new Error('Impossible de récupérer le cookie CSRF')
 
   return fetch(url, {
     method,

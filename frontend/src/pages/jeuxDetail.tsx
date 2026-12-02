@@ -3,14 +3,18 @@ import { createResource, For, Show } from 'solid-js'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { GameRating } from '../components/ui/GameRating'
+import { GameReviews } from '../components/ui/GameReviews'
+import { GameTracking } from '../components/ui/GameTracking'
 import { useI18n } from '../i18n'
 import { getGameBySlug } from '../services/games'
+import { getReviews } from '../services/tracking'
 
 export function JeuxDetail() {
   const navigate = useNavigate()
   const params = useParams<{ slug: string }>()
   const { locale, t } = useI18n()
   const [game, { refetch: refreshGame }] = createResource(() => params.slug, getGameBySlug)
+  const [reviews, { refetch: refreshReviews }] = createResource(() => params.slug, getReviews)
   const formatRating = (rating: number) =>
     rating.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -85,8 +89,13 @@ export function JeuxDetail() {
                     slug={selectedGame().slug}
                     onRatingChange={() => void refreshGame()}
                   />
+                  <GameTracking
+                    slug={selectedGame().slug}
+                    onTrackingChange={() => void refreshReviews()}
+                  />
                 </div>
               </div>
+              <GameReviews reviews={reviews} onLikeChange={() => void refreshReviews()} />
             </article>
           )}
         </Show>
