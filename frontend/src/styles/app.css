@@ -240,6 +240,27 @@
       );
   }
 
+  /* Banniere du profil : fondu vers la nuit en bas et fines lignes de balayage facon ecran CRT. */
+  .profile-banner {
+    @apply isolate overflow-hidden;
+  }
+
+  .profile-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-deep) 55%, transparent) 0%,
+        transparent 30%,
+        color-mix(in oklab, var(--color-deep) 60%, transparent) 70%,
+        var(--color-deep) 100%
+      );
+  }
+
   /* Carte d'usage : chiffre filigrane et jaquette qui deborde du coin. */
   .step-numeral {
     @apply font-display pointer-events-none absolute -top-6 right-5 font-extrabold opacity-20;

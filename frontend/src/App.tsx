@@ -1,10 +1,10 @@
-import { A, Route, Router } from '@solidjs/router'
+import { A, Navigate, Route, Router } from '@solidjs/router'
 import { AuthProvider } from './auth'
 import { I18nProvider, useI18n } from './i18n'
 import { Login, Register } from './pages/Auth'
 import { Home } from './pages/Home'
-import { Library } from './pages/Library'
 import { JeuxDetail } from './pages/jeuxDetail'
+import { Profile } from './pages/Profile'
 
 function NotFound() {
   const { t } = useI18n()
@@ -28,7 +28,8 @@ export default function App() {
           <Route path="/games/:slug" component={JeuxDetail} />
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
-          <Route path="/library" component={Library} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/library" component={() => <Navigate href="/profile" />} />
           <Route path="*" component={NotFound} />
         </Router>
       </AuthProvider>
