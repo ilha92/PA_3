@@ -14,7 +14,8 @@ Le site et l'API sont sur le **même domaine** : nginx envoie `/api`, `/sanctum`
 
 - `Dockerfile` : étapes `backend-prod`, `frontend-build` et `frontend-prod` (les étapes `backend` et `frontend` restent pour le développement).
 - `compose.prod.yaml` : les trois services.
-- `deploy/nginx/` : la configuration nginx.
+- `deploy/nginx/` : la configuration nginx (`app-common.conf` : règles communes, `default.conf` : HTTP, `https.conf.template` : HTTPS).
+- `compose.https.yaml` : s'ajoute à `compose.prod.yaml` pour activer HTTPS.
 - `.env.production.example` : le modèle de configuration (aucun secret dedans).
 - `.dockerignore` : empêche de copier `.env`, `vendor` et `.git` dans les images.
 
@@ -64,9 +65,56 @@ docker compose -f compose.prod.yaml --env-file .env.production exec -T db psql -
 
 Les données sont aussi dans le volume Docker `db-data` : elles survivent à `docker compose down`, mais **pas** à `docker compose down -v` (le `-v` supprime les volumes).
 
-## HTTPS (à mettre en place avec le nom de domaine)
+## HTTPS (certificat Let's Encrypt)
 
-La configuration nginx actuelle écoute en HTTP (port 80). **Avant d'ouvrir le site au public**, il faut ajouter HTTPS (certificat Let's Encrypt) et ouvrir le port 443. En production, garder `SESSION_SECURE_COOKIE=true` : le cookie de connexion ne sera alors envoyé qu'en HTTPS. Sans HTTPS, la connexion ne fonctionne pas avec ce réglage.
+HTTPS se met en plus de la configuration de base, avec le fichier `compose.https.yaml`. Il ouvre le port 443, redirige tout le trafic HTTP vers HTTPS et charge le certificat. Le cookie de connexion (`SESSION_SECURE_COOKIE=true`) n'est envoyé qu'en HTTPS : **sans HTTPS, la connexion ne fonctionne pas**.
+
+Dans `.env.production`, `SERVER_NAME` doit contenir le domaine, sans `https://`.
+
+### Créer le certificat (une seule fois)
+
+Le domaine doit déjà pointer vers l'IP du serveur, et les ports 80 et 443 doivent être ouverts dans le pare-feu. À lancer **dans le dossier du projet**, avant le premier `up` (le port 80 doit être libre). Remplacer `TON_EMAIL` et `TON_DOMAINE` :
+
+```bash
+sudo apt install -y certbot
+sudo certbot certonly --standalone -d TON_DOMAINE -m TON_EMAIL --agree-tos --no-eff-email \
+  --pre-hook "cd $PWD && docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production stop web || true" \
+  --post-hook "cd $PWD && docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production start web || true"
+```
+
+Les deux `--hook` sont enregistrés par certbot : à chaque renouvellement, nginx est arrêté quelques secondes puis redémarré.
+
+### Renouvellement automatique
+
+Le certificat dure 90 jours. Le paquet `certbot` installe un minuteur qui tente le renouvellement tout seul. On peut le tester sans risque (cela arrête nginx quelques secondes) :
+
+```bash
+sudo certbot renew --dry-run
+```
+
+### Lancer le site avec HTTPS
+
+Pour taper moins, définir un raccourci : `alias dcp='docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production'`. Les commandes de cette page deviennent alors `dcp up -d --build`, `dcp logs -f backend`, etc.
+
+```bash
+dcp up -d --build
+dcp exec backend php artisan migrate --force
+```
+
+### Tester HTTPS en local
+
+Avec un faux certificat auto-signé (le navigateur affichera un avertissement) :
+
+```bash
+mkdir -p /tmp/fakecert/live/localhost
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+  -keyout /tmp/fakecert/live/localhost/privkey.pem -out /tmp/fakecert/live/localhost/fullchain.pem
+# Dans .env.production : SERVER_NAME=localhost, HTTPS_PORT=8443, APP_URL=https://localhost:8443,
+# SANCTUM_STATEFUL_DOMAINS=localhost:8443, FRONTEND_URL=https://localhost:8443, SESSION_SECURE_COOKIE=true
+LETSENCRYPT_DIR=/tmp/fakecert docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production up -d --build
+```
+
+Le site est alors sur https://localhost:8443.
 
 ## Sécurité : à ne pas oublier
 
