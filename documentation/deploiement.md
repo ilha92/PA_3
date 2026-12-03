@@ -10,6 +10,18 @@ Le site tourne sur un VPS avec Docker. Trois conteneurs sont lancés par `compos
 
 Le site et l'API sont sur le **même domaine** : nginx envoie `/api`, `/sanctum`, `/logout` et les `POST` de connexion au backend, et tout le reste au site. Il n'y a donc pas de problème de CORS.
 
+## Notre déploiement
+
+| Élément | Valeur |
+| --- | --- |
+| Adresse du site | https://replay-jeux.duckdns.org |
+| Serveur | VPS OVHcloud (Ubuntu), utilisateur `ilias`, connexion SSH par clé uniquement |
+| Dossier du projet sur le serveur | `~/PA_3` (branche `main`) |
+| Sauvegardes | `~/backups`, chaque nuit à 3 h UTC |
+| Nom de domaine | sous-domaine gratuit DuckDNS, géré depuis https://www.duckdns.org |
+
+Le nom `replay-jeux` appartient au compte DuckDNS qui l'a créé : il faut garder l'accès à ce compte. Si un jour on achète un vrai domaine, la procédure est dans « Changer de nom de domaine » plus bas.
+
 ## Les fichiers
 
 - `Dockerfile` : étapes `backend-prod`, `frontend-build` et `frontend-prod` (les étapes `backend` et `frontend` restent pour le développement).
@@ -150,6 +162,37 @@ LETSENCRYPT_DIR=/tmp/fakecert docker compose -f compose.prod.yaml -f compose.htt
 ```
 
 Le site est alors sur https://localhost:8443.
+
+## Changer de nom de domaine
+
+À faire quand on passe à un autre nom (vrai domaine acheté, autre sous-domaine DuckDNS…). Le site actuel reste en ligne tant que le nouveau certificat n'est pas obtenu.
+
+1. **Faire pointer le nouveau nom vers l'IP du serveur** (enregistrement `A` chez le registrar, ou champ « current ip » sur DuckDNS). Vérifier avec `dig +short NOUVEAU_NOM`.
+2. **Créer le certificat du nouveau nom** (le site est coupé une dizaine de secondes). Le compte Let's Encrypt existe déjà, pas besoin de l'e-mail :
+
+   ```bash
+   cd ~/PA_3
+   sudo certbot certonly --standalone -d NOUVEAU_NOM --agree-tos --no-eff-email \
+     --pre-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production stop web || true" \
+     --post-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production start web || true"
+   ```
+
+3. **Changer le nom dans `.env.production`** : `APP_URL`, `SESSION_DOMAIN`, `SANCTUM_STATEFUL_DOMAINS`, `FRONTEND_URL` et `SERVER_NAME`. Garder une copie avant (`cp .env.production .env.production.bak`) pour pouvoir revenir en arrière, et la supprimer ensuite (elle contient des secrets).
+4. **Redémarrer le backend et nginx** (la configuration est lue au démarrage) :
+
+   ```bash
+   dcp up -d --force-recreate backend web
+   ```
+
+5. **Vérifier** que `https://NOUVEAU_NOM` répond, puis supprimer le certificat de l'ancien nom, qui serait renouvelé pour rien :
+
+   ```bash
+   sudo certbot delete --cert-name ANCIEN_NOM
+   ```
+
+Les sessions ouvertes sont invalidées au changement (le domaine des cookies change) : les utilisateurs devront se reconnecter. L'ancienne adresse affichera un avertissement de certificat.
+
+Si l'adresse ne s'ouvre pas tout de suite dans le navigateur alors que `dig @1.1.1.1 NOUVEAU_NOM` répond, c'est le cache DNS local : attendre quelques minutes.
 
 ## Sécurité : à ne pas oublier
 
