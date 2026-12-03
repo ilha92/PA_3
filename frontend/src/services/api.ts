@@ -22,14 +22,17 @@ export async function sendWithSession(
   const csrf = await fetch(`${apiOrigin}/sanctum/csrf-cookie`, { credentials: 'include' })
   if (!csrf.ok) throw new Error('Impossible de récupérer le cookie CSRF')
 
+  // Un FormData (envoi de fichier) fixe lui-même son Content-Type multipart.
+  const isJson = body !== undefined && !(body instanceof FormData)
+
   return fetch(url, {
     method,
     credentials: 'include',
     headers: {
       Accept: 'application/json',
       'X-XSRF-TOKEN': xsrfToken(),
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(isJson ? { 'Content-Type': 'application/json' } : {}),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
   })
 }

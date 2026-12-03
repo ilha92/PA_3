@@ -20,7 +20,7 @@
     "signOut": "Sign out",
     "languageSwitch": "Change language",
     "primaryNav": "Main navigation",
-    "library": "My library"
+    "profile": "My profile"
   },
   "hero": {
     "eyebrow": "Discover · Rate · Archive",
@@ -179,14 +179,51 @@
     }
   },
   "library": {
-    "meta": "My library — Replay",
-    "eyebrow": "My journal",
-    "title": "My library",
     "all": "All",
     "empty": "No games here yet. Add games from their page.",
     "loading": "Loading your library...",
-    "error": "Unable to load your library.",
-    "signInPrompt": "Sign in to see your library."
+    "error": "Unable to load your library."
+  },
+  "profile": {
+    "meta": "My profile — Replay",
+    "memberSince": "Member since {date}",
+    "signInPrompt": "Sign in to see your profile.",
+    "loading": "Loading your profile...",
+    "loadError": "Unable to load your profile.",
+    "error": "Unable to save. Try again.",
+    "changeBanner": "Change banner",
+    "removeBanner": "Remove banner",
+    "changeAvatar": "Change profile picture",
+    "editAvatar": "Edit",
+    "removeAvatar": "Remove profile picture",
+    "imageError": "The image must be a JPG, PNG or WebP file of 2 MB at most.",
+    "stats": {
+      "games": "Games",
+      "finished": "Finished",
+      "ratings": "Ratings",
+      "reviews": "Reviews"
+    },
+    "bioLabel": "Your bio",
+    "bioEmpty": "No bio yet. Introduce yourself in a few words.",
+    "edit": "Edit profile",
+    "editTitle": "Edit profile",
+    "nameLabel": "Display name",
+    "deleteAccount": "Delete my account",
+    "deleteWarning": "Your ratings, reviews, favorites and images will be permanently deleted. This cannot be undone.",
+    "passwordLabel": "Confirm with your password",
+    "deleteConfirm": "Delete permanently",
+    "wrongPassword": "Incorrect password.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "favoritesTitle": "Favorite games",
+    "addFavorite": "Add a favorite",
+    "removeFavorite": "Remove {game} from favorites",
+    "pickTitle": "Pick a favorite game",
+    "close": "Close",
+    "activityTitle": "Recent activity",
+    "activityEmpty": "No ratings or reviews yet.",
+    "score": "Rated {score} out of 5",
+    "gamesTitle": "My games"
   },
   "reviews": {
     "title": "Player reviews",

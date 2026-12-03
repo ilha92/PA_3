@@ -14,14 +14,14 @@ export function GameCover(props: GameCoverProps) {
     <img
       src={props.game.coverUrl || FALLBACK_COVER}
       alt={t('common.coverAlt', { game: props.game.title })}
-      width="600"
-      height="900"
+      width="528"
+      height="704"
       loading={props.eager ? 'eager' : 'lazy'}
       decoding="async"
       onError={(event) => {
         event.currentTarget.src = FALLBACK_COVER
       }}
-      class={`bg-glass rounded-card aspect-[2/3] w-full object-cover ${props.class ?? ''}`}
+      class={`bg-glass rounded-card aspect-[3/4] w-full object-cover ${props.class ?? ''}`}
     />
   )
 }

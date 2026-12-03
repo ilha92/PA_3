@@ -33,7 +33,7 @@ Route publique (sans connexion) : `GET /api/games/{slug}/reviews` renvoie les av
 - `backend/app/Models/GameTracking.php`
 - `frontend/src/services/tracking.ts`
 - `frontend/src/components/ui/GameTracking.tsx` (sur la fiche du jeu)
-- `frontend/src/pages/Library.tsx` (page `/library`)
+- `frontend/src/components/profile/ProfileLibrary.tsx` (liste des jeux suivis sur la page `/profile`)
 
 ## Installer
 

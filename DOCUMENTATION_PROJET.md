@@ -68,6 +68,24 @@ Le dépôt inclut les routes d’authentification Laravel Breeze et l’authenti
 
 Voir aussi [documentation/authentification.md](documentation/authentification.md).
 
+## Profil
+
+La page `/profile` remplace l’ancienne page « Ma bibliothèque » (`/library` y redirige). Elle regroupe la bannière, la photo de profil, la description, les 4 jeux favoris, les 4 derniers jeux notés ou commentés et tous les jeux suivis, filtrables par statut. Le bouton « Modifier le profil » ouvre une fenêtre pour changer le nom et la description, ou supprimer le compte.
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| `GET` | `/api/profile` | Profil de l’utilisateur connecté : nom, description, bannière, photo, statistiques, favoris, activité récente. |
+| `PUT` | `/api/profile` | Enregistre `name` (obligatoire) et `bio` (300 caractères max). |
+| `DELETE` | `/api/profile` | Supprime le compte et tout ce qui en dépend ; demande `password`, puis ferme la session. |
+| `PUT` | `/api/profile/favorites` | Enregistre `favorites`, la liste ordonnée des id de jeux (4 max). |
+| `POST` | `/api/profile/{banner\|avatar}` | Importe la bannière ou la photo de profil (champ `image`, JPG, PNG ou WebP, 2 Mo max). |
+| `DELETE` | `/api/profile/{banner\|avatar}` | Retire la bannière ou la photo de profil. |
+| `GET` | `/api/users/{id}/{banner\|avatar}` | Route publique qui sert l’image. |
+
+Les images sont stockées dans `backend/storage/app/private/banners` et `avatars` (volume `backend-storage` en production) et servies par Laravel, sans configuration nginx. Les routes d’écriture renvoient le profil complet, que le frontend affiche directement. Sans bannière, la page affiche le dégradé du site ; sans photo, l’initiale du nom.
+
+Voir aussi [documentation/profil.md](documentation/profil.md).
+
 ## Vérification et dépannage
 
 État des services :

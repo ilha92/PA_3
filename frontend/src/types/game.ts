@@ -8,7 +8,7 @@ export type Game = {
   releaseYear: number
   developer: string
   genres: string[]
-  /** Jaquette verticale (ratio 2:3). */
+  /** Jaquette verticale (ratio 3:4, format des jaquettes IGDB). */
   coverUrl: string
   /** Visuel large pour les futurs en-tetes de fiche. */
   backgroundUrl?: string

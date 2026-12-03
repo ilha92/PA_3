@@ -14,6 +14,8 @@ type AuthContext = {
   login: (email: string, password: string) => Promise<AuthProblem | null>
   register: (name: string, email: string, password: string) => Promise<AuthProblem | null>
   logout: () => Promise<void>
+  /** Relit l'utilisateur connecte (apres un changement de nom ou une suppression de compte). */
+  refresh: () => Promise<void>
 }
 
 const Auth = createContext<AuthContext>()
@@ -62,8 +64,14 @@ export function AuthProvider(props: { children: JSX.Element }) {
     setUser(null)
   }
 
+  async function refresh(): Promise<void> {
+    setUser(await currentUser().catch(() => null))
+  }
+
   return (
-    <Auth.Provider value={{ user, ready, login, register, logout }}>{props.children}</Auth.Provider>
+    <Auth.Provider value={{ user, ready, login, register, logout, refresh }}>
+      {props.children}
+    </Auth.Provider>
   )
 }
 

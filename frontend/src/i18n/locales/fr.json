@@ -20,7 +20,7 @@
     "signOut": "Déconnexion",
     "languageSwitch": "Changer de langue",
     "primaryNav": "Navigation principale",
-    "library": "Ma bibliothèque"
+    "profile": "Mon profil"
   },
   "hero": {
     "eyebrow": "Découvrir · Noter · Archiver",
@@ -179,14 +179,51 @@
     }
   },
   "library": {
-    "meta": "Ma bibliothèque — Replay",
-    "eyebrow": "Mon journal",
-    "title": "Ma bibliothèque",
     "all": "Tous",
     "empty": "Aucun jeu ici pour le moment. Ajoute des jeux depuis leur fiche.",
     "loading": "Chargement de ta bibliothèque...",
-    "error": "Impossible de charger ta bibliothèque.",
-    "signInPrompt": "Connecte-toi pour voir ta bibliothèque."
+    "error": "Impossible de charger ta bibliothèque."
+  },
+  "profile": {
+    "meta": "Mon profil — Replay",
+    "memberSince": "Membre depuis {date}",
+    "signInPrompt": "Connecte-toi pour voir ton profil.",
+    "loading": "Chargement de ton profil...",
+    "loadError": "Impossible de charger ton profil.",
+    "error": "Impossible d’enregistrer. Réessaie.",
+    "changeBanner": "Changer la bannière",
+    "removeBanner": "Retirer la bannière",
+    "changeAvatar": "Changer la photo de profil",
+    "editAvatar": "Modifier",
+    "removeAvatar": "Retirer la photo de profil",
+    "imageError": "L’image doit être au format JPG, PNG ou WebP et faire 2 Mo maximum.",
+    "stats": {
+      "games": "Jeux",
+      "finished": "Terminés",
+      "ratings": "Notes",
+      "reviews": "Avis"
+    },
+    "bioLabel": "Ta description",
+    "bioEmpty": "Pas encore de description. Présente-toi en quelques mots.",
+    "edit": "Modifier le profil",
+    "editTitle": "Modifier le profil",
+    "nameLabel": "Nom affiché",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteWarning": "Tes notes, avis, favoris et images seront supprimés définitivement. Cette action est irréversible.",
+    "passwordLabel": "Confirme avec ton mot de passe",
+    "deleteConfirm": "Supprimer définitivement",
+    "wrongPassword": "Mot de passe incorrect.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "favoritesTitle": "Jeux favoris",
+    "addFavorite": "Ajouter un favori",
+    "removeFavorite": "Retirer {game} des favoris",
+    "pickTitle": "Choisir un jeu favori",
+    "close": "Fermer",
+    "activityTitle": "Activité récente",
+    "activityEmpty": "Aucune note ni aucun avis pour le moment.",
+    "score": "Noté {score} sur 5",
+    "gamesTitle": "Mes jeux"
   },
   "reviews": {
     "title": "Avis des joueurs",
