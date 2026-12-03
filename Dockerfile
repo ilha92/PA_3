@@ -79,6 +79,7 @@ FROM nginx:1.27-alpine AS frontend-prod
 
 COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY deploy/nginx/php-fastcgi.conf /etc/nginx/php-fastcgi.conf
+COPY deploy/nginx/app-common.conf /etc/nginx/app-common.conf
 COPY --from=frontend-build /app/dist /usr/share/nginx/html
 
 EXPOSE 80
