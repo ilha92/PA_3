@@ -194,6 +194,68 @@ Les sessions ouvertes sont invalidées au changement (le domaine des cookies cha
 
 Si l'adresse ne s'ouvre pas tout de suite dans le navigateur alors que `dig @1.1.1.1 NOUVEAU_NOM` répond, c'est le cache DNS local : attendre quelques minutes.
 
+## Donner l'accès au serveur à un coéquipier
+
+Chaque personne a **son propre compte** et **sa propre clé SSH**. On ne partage jamais un compte, une clé ni un mot de passe : les connexions par mot de passe sont désactivées sur le serveur, et le mot de passe de l'administrateur est aussi son mot de passe `sudo`.
+
+### Créer le compte (par l'administrateur, avec `sudo`)
+
+**Méthode simple : utiliser la clé publique de GitHub.** Le coéquipier doit avoir une clé SSH sur son compte GitHub (*Settings → SSH and GPG keys*). Elles sont publiques à l'adresse `https://github.com/PSEUDO-GITHUB.keys`.
+
+```bash
+sudo adduser --disabled-password --gecos "" prenom
+sudo -u prenom -H ssh-import-id-gh pseudo-github
+sudo ssh-keygen -lf /home/prenom/.ssh/authorized_keys
+```
+
+- `--disabled-password` crée un compte sans mot de passe : connexion par clé uniquement, et **pas de `sudo`**.
+- `ssh-import-id-gh` installe **toutes** les clés du profil GitHub. Si la personne en a d'anciennes qu'elle n'utilise plus, lui demander de les supprimer de GitHub avant.
+- La dernière commande affiche les empreintes installées : la personne doit toutes les reconnaître (`ssh-keygen -lf ~/.ssh/id_ed25519.pub` chez elle). `ssh-import-id` est installé par défaut sur Ubuntu, sinon `sudo apt install ssh-import-id`.
+
+**Méthode manuelle** (pas de clé sur GitHub) : la personne crée une clé avec `ssh-keygen -t ed25519 -C "prenom-pa3"` et envoie la ligne de `~/.ssh/id_ed25519.pub` (la clé **publique**, jamais le fichier sans `.pub`). Ensuite :
+
+```bash
+sudo adduser --disabled-password --gecos "" prenom
+sudo mkdir -p /home/prenom/.ssh
+echo 'ssh-ed25519 AAAA...clé-publique... prenom-pa3' | sudo tee /home/prenom/.ssh/authorized_keys
+sudo chown -R prenom:prenom /home/prenom/.ssh
+sudo chmod 700 /home/prenom/.ssh && sudo chmod 600 /home/prenom/.ssh/authorized_keys
+```
+
+### Se connecter (par le coéquipier)
+
+```bash
+ssh prenom@IP_DU_SERVEUR
+```
+
+À la toute première connexion, SSH demande de confirmer le serveur. **Avant de répondre `yes`, vérifier que l'empreinte affichée est celle du serveur.** Si elle est différente, ne pas continuer : quelqu'un peut se faire passer pour le serveur. L'administrateur la lit avec :
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+(Elle change si le serveur est réinstallé.)
+
+### Quels droits donner
+
+| Niveau | Ce que la personne peut faire | Comment |
+| --- | --- | --- |
+| **Compte simple** (par défaut) | Se connecter, mais ni Docker ni `sudo` : elle ne voit ni les journaux du site ni les secrets | rien de plus |
+| **Docker** | Voir les journaux, redémarrer, déployer. **Presque les droits `root`** : elle peut lire `.env.production` (les secrets) | `sudo usermod -aG docker prenom` |
+| **Administrateur** | Tout faire sur le serveur | à éviter |
+
+Le dossier du projet est dans le dossier personnel de l'administrateur, que les autres comptes ne peuvent pas lire. Une personne qui doit déployer aurait besoin que le projet soit déplacé dans un dossier partagé par un groupe.
+
+Pour un projet de groupe, **limiter l'accès à une ou deux personnes** : les autres proposent des PR sur GitHub, et celui qui a l'accès déploie avec `git pull`.
+
+### Retirer quelqu'un
+
+```bash
+sudo userdel -r prenom
+```
+
+Le compte, ses clés et son dossier disparaissent. Il faut le faire quand la personne n'a plus besoin d'accès (fin du projet, par exemple).
+
 ## Sécurité : à ne pas oublier
 
 - `.env.production` ne doit **jamais** être commité (il est ignoré par Git).
