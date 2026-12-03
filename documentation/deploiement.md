@@ -46,14 +46,17 @@ Le nom `replay-jeux` appartient au compte DuckDNS qui l'a créé : il faut garde
 5. Créer les tables : `docker compose -f compose.prod.yaml --env-file .env.production exec backend php artisan migrate --force`
 6. Remplir le catalogue : `docker compose -f compose.prod.yaml --env-file .env.production exec backend php artisan games:import`
 
-Pour taper moins, on peut définir un raccourci : `alias dcp='docker compose -f compose.prod.yaml --env-file .env.production'`.
+Pour taper moins, on peut définir un raccourci : `alias dcp='docker compose -f compose.prod.yaml --env-file .env.production'`. Une fois HTTPS activé (voir plus bas), il faut ajouter `-f compose.https.yaml` dans ce raccourci.
 
 ## Mettre à jour le site
 
+**Attention :** en production, le site tourne avec HTTPS, donc il faut toujours ajouter `-f compose.https.yaml`. Sans lui, le conteneur `web` est recréé sans HTTPS et le site ne répond plus en HTTPS.
+
 ```bash
 git pull
-docker compose -f compose.prod.yaml --env-file .env.production up -d --build
-docker compose -f compose.prod.yaml --env-file .env.production exec backend php artisan migrate --force
+alias dcp='docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production'
+dcp up -d --build
+dcp exec backend php artisan migrate --force
 ```
 
 Si on change `.env.production`, il faut recréer le backend : `up -d --force-recreate backend` (la configuration est mise en cache au démarrage).
