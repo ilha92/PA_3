@@ -55,12 +55,47 @@ docker compose -f compose.prod.yaml --env-file .env.production logs -f web
 
 ## Sauvegarder et restaurer la base
 
-```bash
-# Sauvegarde
-docker compose -f compose.prod.yaml --env-file .env.production exec -T db pg_dump -U replay replay > sauvegarde.sql
+### Sauvegarde automatique (chaque nuit)
 
-# Restauration
-docker compose -f compose.prod.yaml --env-file .env.production exec -T db psql -U replay replay < sauvegarde.sql
+Le script `deploy/backup-db.sh` copie la base dans `~/backups/replay-AAAA-MM-JJ_HHMM.sql.gz`, vérifie que le fichier n'est pas vide, et supprime les copies de plus de 7 jours. Pour le lancer toutes les nuits à 3 h, ajouter une ligne dans le `crontab` de l'utilisateur du projet (sans `sudo`) :
+
+```bash
+(crontab -l 2>/dev/null; echo "0 3 * * * $HOME/PA_3/deploy/backup-db.sh >> $HOME/backups/backup.log 2>&1") | crontab -
+crontab -l    # pour vérifier
+```
+
+Pour faire une sauvegarde tout de suite : `~/PA_3/deploy/backup-db.sh`.
+
+### Copier les sauvegardes hors du serveur
+
+Une sauvegarde qui reste sur le serveur ne protège pas si le serveur est perdu. Depuis son ordinateur, récupérer régulièrement les copies :
+
+```bash
+scp -i ~/.ssh/CLE UTILISATEUR@IP:backups/replay-*.sql.gz ~/sauvegardes-replay/
+```
+
+### Restaurer
+
+**Attention : la restauration remplace les données actuelles.** Arrêter d'abord le site, puis recréer la base vide avant de charger la sauvegarde :
+
+```bash
+dcp stop web backend
+dcp exec -T db psql -U replay -d postgres -c "DROP DATABASE replay;" -c "CREATE DATABASE replay;"
+gunzip -c ~/backups/replay-AAAA-MM-JJ_HHMM.sql.gz | dcp exec -T db psql -U replay -d replay
+dcp start backend web
+```
+
+(`dcp` est le raccourci défini dans la section HTTPS.)
+
+### Tester une sauvegarde sans toucher au site
+
+Une sauvegarde jamais testée n'est pas une vraie sauvegarde. On peut la charger dans une base temporaire à côté de la vraie :
+
+```bash
+dcp exec -T db psql -U replay -d postgres -c "CREATE DATABASE test_restauration;"
+gunzip -c ~/backups/replay-AAAA-MM-JJ_HHMM.sql.gz | dcp exec -T db psql -U replay -d test_restauration -q
+dcp exec -T db psql -U replay -d test_restauration -c "SELECT count(*) FROM games;"
+dcp exec -T db psql -U replay -d postgres -c "DROP DATABASE test_restauration;"
 ```
 
 Les données sont aussi dans le volume Docker `db-data` : elles survivent à `docker compose down`, mais **pas** à `docker compose down -v` (le `-v` supprime les volumes).
