@@ -78,11 +78,11 @@ Le domaine doit déjà pointer vers l'IP du serveur, et les ports 80 et 443 doiv
 ```bash
 sudo apt install -y certbot
 sudo certbot certonly --standalone -d TON_DOMAINE -m TON_EMAIL --agree-tos --no-eff-email \
-  --pre-hook "cd $PWD && docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production stop web || true" \
-  --post-hook "cd $PWD && docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production start web || true"
+  --pre-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production stop web || true" \
+  --post-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production start web || true"
 ```
 
-Les deux `--hook` sont enregistrés par certbot : à chaque renouvellement, nginx est arrêté quelques secondes puis redémarré.
+Les deux `--hook` sont enregistrés par certbot : à chaque renouvellement, nginx est arrêté quelques secondes puis redémarré. Ils commencent par `docker` et non par `cd`, car certbot exige que le premier mot soit un programme (et non une commande interne du shell).
 
 ### Renouvellement automatique
 
