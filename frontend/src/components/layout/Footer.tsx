@@ -22,7 +22,7 @@ export function Footer() {
               <NavLink label={t('navbar.home')} href="/" />
             </li>
             <li>
-              <NavLink label={t('navbar.explore')} />
+              <NavLink label={t('navbar.explore')} href="/games" />
             </li>
             <li>
               <NavLink label={t('navbar.journal')} />

@@ -69,7 +69,7 @@ export function Navbar() {
 
           <nav aria-label={t('navbar.primaryNav')} class="ml-10 hidden items-center gap-6 md:flex">
             <NavLink label={t('navbar.home')} href="/" variant="masthead" />
-            <NavLink label={t('navbar.explore')} variant="masthead" />
+            <NavLink label={t('navbar.explore')} href="/games" variant="masthead" />
             <NavLink label={t('navbar.journal')} href="/profile" variant="masthead" />
           </nav>
 

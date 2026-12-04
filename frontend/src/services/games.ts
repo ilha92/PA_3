@@ -13,7 +13,12 @@ async function getApiData<T>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export type GamePage = { games: Game[]; total: number; lastPage: number }
+export type GamePage = {
+  games: Game[]
+  currentPage: number
+  lastPage: number
+  total: number
+}
 
 async function getPaginatedGames(
   path: string,
@@ -26,9 +31,15 @@ async function getPaginatedGames(
   genres.forEach((genre) => params.append('genres[]', genre))
   const result = await getApiData<{
     data: Game[]
-    meta: { total: number; last_page: number }
+    meta: { current_page: number; last_page: number; total: number }
   }>(`${path}?${params}`, signal)
-  return { games: result.data, total: result.meta.total, lastPage: result.meta.last_page }
+
+  return {
+    games: result.data,
+    currentPage: result.meta.current_page,
+    lastPage: result.meta.last_page,
+    total: result.meta.total,
+  }
 }
 
 export async function getGamePage(
