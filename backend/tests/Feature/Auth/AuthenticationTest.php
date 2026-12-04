@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\CodeMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -33,6 +35,22 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_un_compte_non_verifie_ne_peut_pas_se_connecter(): void
+    {
+        Mail::fake();
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['email' => 'email_not_verified']);
+        $this->assertGuest();
+        // Un nouveau code est envoyé pour pouvoir confirmer le compte.
+        Mail::assertSent(CodeMail::class, fn (CodeMail $mail) => $mail->hasTo($user->email));
     }
 
     public function test_users_can_logout(): void
