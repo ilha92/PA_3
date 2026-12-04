@@ -34,7 +34,7 @@ Avant de commencer le développement :
 Développer une première version fonctionnelle comprenant notamment :
 
 - Un catalogue de jeux vidéo.
-- Une barre de recherche permettant de retrouver des jeux.
+- Une barre de recherche permettant de retrouver des jeux et les utilisateurs
 - Des filtres et des tris par catégorie.
 - Un système de notation des jeux.
 - Des fiches détaillées pour chaque jeu.
