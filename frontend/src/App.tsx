@@ -3,6 +3,7 @@ import { AuthProvider } from './auth'
 import { I18nProvider, useI18n } from './i18n'
 import { Login, Register } from './pages/Auth'
 import { ForgotPassword } from './pages/ForgotPassword'
+import { GameCatalog } from './pages/GameCatalog'
 import { Home } from './pages/Home'
 import { JeuxDetail } from './pages/jeuxDetail'
 import { Profile } from './pages/Profile'
@@ -27,6 +28,7 @@ export default function App() {
       <AuthProvider>
         <Router>
           <Route path="/" component={Home} />
+          <Route path="/games" component={GameCatalog} />
           <Route path="/games/:slug" component={JeuxDetail} />
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
