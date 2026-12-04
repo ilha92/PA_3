@@ -4,28 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\GameResource;
 use App\Models\Game;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class GameController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $games = Game::query()
-            ->withAvg('ratings', 'score')
-            ->withCount('ratings')
-            ->orderBy('id')
-            ->get();
+        $query =Game::query()->orderBy('id');
 
-        return GameResource::collection($games);
+        if ($request->has('page')) {
+            $request->validate([
+                'page' => ['required', 'integer', 'min:1'],
+            ]);
+            return GameResource::collection($query->paginate(12));
+        }
+        return GameResource::collection($query->get());
     }
 
     public function show(string $slug): GameResource
     {
-        $game = Game::query()
-            ->withAvg('ratings', 'score')
-            ->withCount('ratings')
-            ->where('slug', $slug)
-            ->firstOrFail();
+        $game = Game::query()->where('slug', $slug)->firstOrFail();
 
         return new GameResource($game);
     }
