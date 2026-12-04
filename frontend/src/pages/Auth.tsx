@@ -3,13 +3,11 @@ import { createEffect, createSignal, Show } from 'solid-js'
 import { useAuth } from '../auth'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
+import { fieldClass } from '../components/ui/authStyles'
 import { useI18n } from '../i18n'
 import type { AuthProblem } from '../services/auth'
 
 type Mode = 'login' | 'register'
-
-const fieldClass =
-  'border-edge bg-deep/70 text-foam placeholder:text-mist/40 focus:border-aqua w-full rounded-card border px-4 py-3 text-sm outline-none transition'
 
 function AuthForm(props: { mode: Mode }) {
   const { t } = useI18n()
@@ -46,6 +44,8 @@ function AuthForm(props: { mode: Mode }) {
         return t('auth.invalidCredentials')
       case 'throttle':
         return t('auth.throttle')
+      case 'cooldown':
+        return t('auth.cooldown')
       case 'unavailable':
         return t('auth.unavailable')
       default:
@@ -79,6 +79,12 @@ function AuthForm(props: { mode: Mode }) {
       ? await auth.register(name().trim(), email().trim(), password())
       : await auth.login(email().trim(), password())
     setPending(false)
+
+    // Un compte non confirmé (ou tout juste créé) doit saisir le code reçu par e-mail.
+    if (failure === 'unverified' || (isRegister() && !failure)) {
+      navigate(`/verify-email?email=${encodeURIComponent(email().trim())}`, { replace: true })
+      return
+    }
 
     if (failure) {
       setProblem(failure)
@@ -170,6 +176,14 @@ function AuthForm(props: { mode: Mode }) {
                   onInput={(event) => setConfirmation(event.currentTarget.value)}
                 />
               </label>
+            </Show>
+
+            <Show when={!isRegister()}>
+              <p class="text-sm">
+                <A href="/forgot-password" class="text-aqua hover:text-foam transition-colors">
+                  {t('auth.forgotLink')}
+                </A>
+              </p>
             </Show>
 
             <Show when={problem()}>

@@ -259,6 +259,43 @@ sudo userdel -r prenom
 
 Le compte, ses clés et son dossier disparaissent. Il faut le faire quand la personne n'a plus besoin d'accès (fin du projet, par exemple).
 
+## Envoyer les mails (Gmail)
+
+Le site envoie des mails avec un code (inscription, mot de passe oublié). Le serveur OVH bloque l'envoi direct (port 25), donc on passe par **Gmail** en SMTP.
+
+**Une seule fois, dans le compte Gmail qui enverra les mails :**
+
+1. Activer la **validation en 2 étapes** : https://myaccount.google.com/security
+2. Créer un **mot de passe d'application** : https://myaccount.google.com/apppasswords (nom : `Replay`). Google affiche 16 caractères : les copier sans les espaces. Ce n'est **pas** le mot de passe du compte.
+
+**Sur le serveur**, ouvrir `.env.production` (`nano .env.production`) et remplir les lignes `MAIL_*` (modèle dans `.env.production.example`) :
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=adresse@gmail.com
+MAIL_PASSWORD=le_mot_de_passe_d_application
+MAIL_FROM_ADDRESS=adresse@gmail.com
+MAIL_FROM_NAME=Replay
+```
+
+Puis recréer le backend (la configuration est mise en cache au démarrage) et lancer la migration :
+
+```bash
+dcp up -d --build
+dcp exec backend php artisan migrate --force
+dcp up -d --force-recreate backend
+```
+
+**À savoir :**
+
+- Le mot de passe d'application est un secret : il reste dans `.env.production`, jamais sur GitHub ni dans une discussion.
+- `MAIL_FROM_ADDRESS` doit être l'adresse Gmail elle-même, sinon Google la remplace.
+- Gmail permet environ 500 mails par jour : largement assez pour le projet.
+- Notre nom de domaine (DuckDNS) ne permet pas de configurer SPF/DKIM : certains mails peuvent arriver dans les **spams**. Penser à regarder le dossier spam pendant les tests.
+- En cas de problème, `dcp logs backend` montre l'erreur d'envoi.
+
 ## Sécurité : à ne pas oublier
 
 - `.env.production` ne doit **jamais** être commité (il est ignoré par Git).

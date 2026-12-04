@@ -6,7 +6,18 @@ export type AuthUser = {
   email: string
 }
 
-export type AuthProblem = 'invalid' | 'taken' | 'mismatch' | 'throttle' | 'unavailable'
+export type AuthProblem =
+  | 'invalid'
+  | 'taken'
+  | 'mismatch'
+  | 'throttle'
+  | 'unavailable'
+  // Le compte existe mais l'e-mail n'est pas encore confirmé.
+  | 'unverified'
+  // Le code saisi est faux ou expiré.
+  | 'badCode'
+  // Il faut attendre une minute avant de redemander un code.
+  | 'cooldown'
 
 type ErrorBody = {
   errors?: Record<string, string[]>
@@ -15,6 +26,9 @@ type ErrorBody = {
 function classify(errors: Record<string, string[]>): AuthProblem {
   const email = errors.email?.[0] ?? ''
   const password = errors.password?.[0] ?? ''
+  if (errors.code) return 'badCode'
+  if (/email_not_verified/.test(email)) return 'unverified'
+  if (/minute/i.test(email)) return 'cooldown'
   if (/taken|unique|déjà|deja/i.test(email)) return 'taken'
   if (/too many|trop/i.test(email)) return 'throttle'
   if (/credential|identifiant|records/i.test(email)) return 'invalid'
@@ -23,7 +37,15 @@ function classify(errors: Record<string, string[]>): AuthProblem {
   return 'unavailable'
 }
 
-async function submit(path: '/login' | '/register', body: Record<string, string>): Promise<void> {
+type AuthPath =
+  | '/login'
+  | '/register'
+  | '/register/verify'
+  | '/register/resend'
+  | '/forgot-password'
+  | '/reset-password'
+
+async function submit(path: AuthPath, body: Record<string, string>): Promise<void> {
   const response = await sendWithSession(`${apiOrigin}${path}`, 'POST', body)
   if (response.ok) return
 
@@ -39,6 +61,31 @@ export function register(name: string, email: string, password: string): Promise
   return submit('/register', {
     name,
     email,
+    password,
+    password_confirmation: password,
+  })
+}
+
+// Envoie le code reçu par e-mail pour confirmer le compte (connecte l'utilisateur si le code est bon).
+export function verifyRegistration(email: string, code: string): Promise<void> {
+  return submit('/register/verify', { email, code })
+}
+
+// Demande un nouveau code de confirmation.
+export function resendRegistrationCode(email: string): Promise<void> {
+  return submit('/register/resend', { email })
+}
+
+// Demande un code par e-mail pour changer de mot de passe.
+export function forgotPassword(email: string): Promise<void> {
+  return submit('/forgot-password', { email })
+}
+
+// Change le mot de passe avec le code reçu par e-mail.
+export function resetPassword(email: string, code: string, password: string): Promise<void> {
+  return submit('/reset-password', {
+    email,
+    code,
     password,
     password_confirmation: password,
   })
