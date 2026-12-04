@@ -54,7 +54,7 @@ export function Navbar() {
         over = false
       }}
       onFocusIn={() => setHidden(false)}
-      class="fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-editorial"
+      class="ease-editorial fixed inset-x-0 top-0 z-50 transition-transform duration-500"
       classList={{ '-translate-y-full': hidden() }}
     >
       <div
@@ -70,7 +70,7 @@ export function Navbar() {
           <nav aria-label={t('navbar.primaryNav')} class="ml-10 hidden items-center gap-6 md:flex">
             <NavLink label={t('navbar.home')} href="/" variant="masthead" />
             <NavLink label={t('navbar.explore')} variant="masthead" />
-            <NavLink label={t('navbar.journal')} variant="masthead" />
+            <NavLink label={t('navbar.journal')} href="/profile" variant="masthead" />
           </nav>
 
           <div class="ml-auto flex items-center gap-5">
@@ -94,9 +94,13 @@ export function Navbar() {
             >
               {(user) => (
                 <>
-                  <span class="text-mist hidden max-w-32 truncate text-[0.68rem] font-medium tracking-[0.16em] uppercase sm:block">
+                  <a
+                    href="/profile"
+                    title={t('navbar.profile')}
+                    class="text-foam hover:text-aqua max-w-32 truncate text-[0.68rem] font-medium tracking-[0.16em] uppercase transition-colors"
+                  >
                     {user().name}
-                  </span>
+                  </a>
                   <button
                     type="button"
                     class="text-foam hover:text-aqua cursor-pointer text-[0.68rem] font-medium tracking-[0.18em] uppercase transition-colors"

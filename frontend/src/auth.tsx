@@ -4,6 +4,7 @@ import {
   login as loginRequest,
   logout as logoutRequest,
   register as registerRequest,
+  verifyRegistration as verifyRequest,
   type AuthProblem,
   type AuthUser,
 } from './services/auth'
@@ -12,14 +13,28 @@ type AuthContext = {
   user: Accessor<AuthUser | null>
   ready: Accessor<boolean>
   login: (email: string, password: string) => Promise<AuthProblem | null>
+  /** Crée le compte et envoie le code par e-mail : l'utilisateur n'est pas encore connecté. */
   register: (name: string, email: string, password: string) => Promise<AuthProblem | null>
+  /** Confirme le compte avec le code reçu par e-mail, puis connecte l'utilisateur. */
+  verifyRegistration: (email: string, code: string) => Promise<AuthProblem | null>
   logout: () => Promise<void>
+  /** Relit l'utilisateur connecte (apres un changement de nom ou une suppression de compte). */
+  refresh: () => Promise<void>
 }
 
 const Auth = createContext<AuthContext>()
 
 function isAuthProblem(error: unknown): error is AuthProblem {
-  return ['invalid', 'taken', 'mismatch', 'throttle', 'unavailable'].includes(error as AuthProblem)
+  return [
+    'invalid',
+    'taken',
+    'mismatch',
+    'throttle',
+    'unavailable',
+    'unverified',
+    'badCode',
+    'cooldown',
+  ].includes(error as AuthProblem)
 }
 
 export function AuthProvider(props: { children: JSX.Element }) {
@@ -43,9 +58,22 @@ export function AuthProvider(props: { children: JSX.Element }) {
     }
   }
 
-  async function register(name: string, email: string, password: string): Promise<AuthProblem | null> {
+  async function register(
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<AuthProblem | null> {
     try {
       await registerRequest(name, email, password)
+      return null
+    } catch (error) {
+      return isAuthProblem(error) ? error : 'unavailable'
+    }
+  }
+
+  async function verifyRegistration(email: string, code: string): Promise<AuthProblem | null> {
+    try {
+      await verifyRequest(email, code)
       setUser(await currentUser())
       return null
     } catch (error) {
@@ -58,8 +86,14 @@ export function AuthProvider(props: { children: JSX.Element }) {
     setUser(null)
   }
 
+  async function refresh(): Promise<void> {
+    setUser(await currentUser().catch(() => null))
+  }
+
   return (
-    <Auth.Provider value={{ user, ready, login, register, logout }}>{props.children}</Auth.Provider>
+    <Auth.Provider value={{ user, ready, login, register, verifyRegistration, logout, refresh }}>
+      {props.children}
+    </Auth.Provider>
   )
 }
 

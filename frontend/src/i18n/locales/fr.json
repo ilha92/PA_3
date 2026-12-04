@@ -6,7 +6,9 @@
   "common": {
     "soon": "Bientôt disponible",
     "skipToContent": "Aller au contenu principal",
-    "coverAlt": "Jaquette de {game}"
+    "coverAlt": "Jaquette de {game}",
+    "backHome": "Retour à l’accueil",
+    "notFound": "Page introuvable"
   },
   "navbar": {
     "brandTagline": "Journal de jeu",
@@ -17,7 +19,8 @@
     "signUp": "Inscription",
     "signOut": "Déconnexion",
     "languageSwitch": "Changer de langue",
-    "primaryNav": "Navigation principale"
+    "primaryNav": "Navigation principale",
+    "profile": "Mon profil"
   },
   "hero": {
     "eyebrow": "Découvrir · Noter · Archiver",
@@ -53,6 +56,7 @@
     "quickSort": "Tri rapide",
     "mergeSort": "Tri fusion",
     "resultCount": "{count} résultat(s)",
+    "loadMore": "Voir plus de jeux",
     "sortDuration": "Temps de tri : {duration} ms",
     "noResults": "Aucun jeu trouvé. Essaie une autre recherche.",
     "searching": "Recherche en cours...",
@@ -106,7 +110,32 @@
     "emailTaken": "Cet e-mail est déjà utilisé.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "throttle": "Trop de tentatives. Réessaie dans une minute.",
-    "unavailable": "Le serveur d'authentification ne répond pas."
+    "unavailable": "Le serveur d'authentification ne répond pas.",
+    "namePlaceholder": "Ton nom",
+    "emailPlaceholder": "Ton adresse e-mail",
+    "passwordPlaceholder": "Mot de passe",
+    "passwordConfirmationPlaceholder": "Confirmation du mot de passe",
+    "forgotLink": "Mot de passe oublié ?",
+    "cooldown": "Attends une minute avant de redemander un code.",
+    "verifyMeta": "Confirmation — Replay",
+    "verifyTitle": "Confirme ton e-mail",
+    "verifyLead": "Un code à 6 chiffres vient d'être envoyé à {email}. Il est valable 10 minutes.",
+    "code": "Code",
+    "codePlaceholder": "123456",
+    "submitVerify": "Valider mon compte",
+    "noCode": "Pas reçu de code ?",
+    "resendCode": "Renvoyer le code",
+    "codeResent": "Un nouveau code vient d'être envoyé.",
+    "codeInvalid": "Code incorrect ou expiré.",
+    "backToSignIn": "Retour à la connexion",
+    "forgotMeta": "Mot de passe oublié — Replay",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotLead": "Indique ton e-mail : tu recevras un code pour choisir un nouveau mot de passe.",
+    "sendCode": "Envoyer le code",
+    "resetLead": "Si un compte existe pour {email}, un code vient d'être envoyé. Saisis-le avec ton nouveau mot de passe.",
+    "newPassword": "Nouveau mot de passe",
+    "submitReset": "Changer mon mot de passe",
+    "resetDone": "Ton mot de passe est modifié. Tu peux te connecter."
   },
   "catalog": {
     "loading": "Chargement du catalogue...",
@@ -143,5 +172,88 @@
     "projectStatus": "Version de travail",
     "coversNotice": "Jaquettes officielles utilisées à titre de démonstration.",
     "rights": "© {year} Replay — projet étudiant sans but commercial."
+  },
+  "game": {
+    "loading": "Chargement du jeu...",
+    "error": "Impossible de charger le jeu.",
+    "notFound": "Jeu introuvable",
+    "back": "Retour",
+    "noSummary": "Aucune description disponible."
+  },
+  "tracking": {
+    "title": "Suivi du jeu",
+    "signInPrompt": "Connecte-toi pour ajouter ce jeu à ta bibliothèque.",
+    "statusLabel": "Où en es-tu avec ce jeu ?",
+    "reviewLabel": "Ton avis (facultatif)",
+    "reviewPlaceholder": "Ce que tu as pensé du jeu...",
+    "save": "Enregistrer",
+    "remove": "Retirer de ma bibliothèque",
+    "saved": "Ton suivi a été enregistré.",
+    "removed": "Le jeu a été retiré de ta bibliothèque.",
+    "error": "Une erreur est survenue. Réessaie.",
+    "loading": "Chargement...",
+    "status": {
+      "envie": "Envie d’y jouer",
+      "en_cours": "En cours",
+      "termine": "Terminé",
+      "abandonne": "Abandonné"
+    }
+  },
+  "library": {
+    "all": "Tous",
+    "empty": "Aucun jeu ici pour le moment. Ajoute des jeux depuis leur fiche.",
+    "loading": "Chargement de ta bibliothèque...",
+    "error": "Impossible de charger ta bibliothèque."
+  },
+  "profile": {
+    "meta": "Mon profil — Replay",
+    "memberSince": "Membre depuis {date}",
+    "signInPrompt": "Connecte-toi pour voir ton profil.",
+    "loading": "Chargement de ton profil...",
+    "loadError": "Impossible de charger ton profil.",
+    "error": "Impossible d’enregistrer. Réessaie.",
+    "changeBanner": "Changer la bannière",
+    "removeBanner": "Retirer la bannière",
+    "changeAvatar": "Changer la photo de profil",
+    "editAvatar": "Modifier",
+    "removeAvatar": "Retirer la photo de profil",
+    "imageError": "L’image doit être au format JPG, PNG ou WebP et faire 2 Mo maximum.",
+    "stats": {
+      "games": "Jeux",
+      "finished": "Terminés",
+      "ratings": "Notes",
+      "reviews": "Avis"
+    },
+    "bioLabel": "Ta description",
+    "bioEmpty": "Pas encore de description. Présente-toi en quelques mots.",
+    "edit": "Modifier le profil",
+    "editTitle": "Modifier le profil",
+    "nameLabel": "Nom affiché",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteWarning": "Tes notes, avis, favoris et images seront supprimés définitivement. Cette action est irréversible.",
+    "passwordLabel": "Confirme avec ton mot de passe",
+    "deleteConfirm": "Supprimer définitivement",
+    "wrongPassword": "Mot de passe incorrect.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "favoritesTitle": "Jeux favoris",
+    "addFavorite": "Ajouter un favori",
+    "removeFavorite": "Retirer {game} des favoris",
+    "pickTitle": "Choisir un jeu favori",
+    "close": "Fermer",
+    "activityTitle": "Activité récente",
+    "activityEmpty": "Aucune note ni aucun avis pour le moment.",
+    "score": "Noté {score} sur 5",
+    "gamesTitle": "Mes jeux"
+  },
+  "reviews": {
+    "title": "Avis des joueurs",
+    "empty": "Aucun avis pour le moment. Sois le premier à donner le tien !",
+    "loading": "Chargement des avis...",
+    "error": "Impossible de charger les avis.",
+    "like": "Aimer l’avis de {author}",
+    "unlike": "Ne plus aimer l’avis de {author}",
+    "signInToLike": "Connecte-toi pour aimer cet avis",
+    "likeError": "Impossible d’enregistrer ton « J’aime ». Réessaie."
   }
 }

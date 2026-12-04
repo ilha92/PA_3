@@ -6,7 +6,9 @@
   "common": {
     "soon": "Coming soon",
     "skipToContent": "Skip to main content",
-    "coverAlt": "{game} cover art"
+    "coverAlt": "{game} cover art",
+    "backHome": "Back to home",
+    "notFound": "Page not found"
   },
   "navbar": {
     "brandTagline": "Game journal",
@@ -17,7 +19,8 @@
     "signUp": "Sign up",
     "signOut": "Sign out",
     "languageSwitch": "Change language",
-    "primaryNav": "Main navigation"
+    "primaryNav": "Main navigation",
+    "profile": "My profile"
   },
   "hero": {
     "eyebrow": "Discover · Rate · Archive",
@@ -53,6 +56,7 @@
     "quickSort": "Quick sort",
     "mergeSort": "Merge sort",
     "resultCount": "{count} result(s)",
+    "loadMore": "Show more games",
     "sortDuration": "Sort time: {duration} ms",
     "noResults": "No games found. Try another search.",
     "searching": "Searching...",
@@ -106,7 +110,32 @@
     "emailTaken": "This email is already in use.",
     "invalidCredentials": "Incorrect email or password.",
     "throttle": "Too many attempts. Try again in a minute.",
-    "unavailable": "The authentication server is not responding."
+    "unavailable": "The authentication server is not responding.",
+    "namePlaceholder": "Your name",
+    "emailPlaceholder": "Your email address",
+    "passwordPlaceholder": "Password",
+    "passwordConfirmationPlaceholder": "Confirm password",
+    "forgotLink": "Forgot your password?",
+    "cooldown": "Wait a minute before asking for a new code.",
+    "verifyMeta": "Confirmation — Replay",
+    "verifyTitle": "Confirm your email",
+    "verifyLead": "A 6-digit code has just been sent to {email}. It is valid for 10 minutes.",
+    "code": "Code",
+    "codePlaceholder": "123456",
+    "submitVerify": "Confirm my account",
+    "noCode": "No code received?",
+    "resendCode": "Send the code again",
+    "codeResent": "A new code has just been sent.",
+    "codeInvalid": "Incorrect or expired code.",
+    "backToSignIn": "Back to sign in",
+    "forgotMeta": "Forgot password — Replay",
+    "forgotTitle": "Forgot your password",
+    "forgotLead": "Enter your email: you will receive a code to choose a new password.",
+    "sendCode": "Send the code",
+    "resetLead": "If an account exists for {email}, a code has just been sent. Enter it with your new password.",
+    "newPassword": "New password",
+    "submitReset": "Change my password",
+    "resetDone": "Your password has been changed. You can sign in."
   },
   "catalog": {
     "loading": "Loading game catalogue...",
@@ -143,5 +172,88 @@
     "projectStatus": "Work in progress",
     "coversNotice": "Official cover art shown for demonstration purposes.",
     "rights": "© {year} Replay — non-commercial student project."
+  },
+  "game": {
+    "loading": "Loading game...",
+    "error": "Unable to load this game.",
+    "notFound": "Game not found",
+    "back": "Back",
+    "noSummary": "No description available."
+  },
+  "tracking": {
+    "title": "Game tracking",
+    "signInPrompt": "Sign in to add this game to your library.",
+    "statusLabel": "Where are you with this game?",
+    "reviewLabel": "Your review (optional)",
+    "reviewPlaceholder": "What you thought of the game...",
+    "save": "Save",
+    "remove": "Remove from my library",
+    "saved": "Your tracking has been saved.",
+    "removed": "The game has been removed from your library.",
+    "error": "Something went wrong. Try again.",
+    "loading": "Loading...",
+    "status": {
+      "envie": "Want to play",
+      "en_cours": "Playing",
+      "termine": "Finished",
+      "abandonne": "Dropped"
+    }
+  },
+  "library": {
+    "all": "All",
+    "empty": "No games here yet. Add games from their page.",
+    "loading": "Loading your library...",
+    "error": "Unable to load your library."
+  },
+  "profile": {
+    "meta": "My profile — Replay",
+    "memberSince": "Member since {date}",
+    "signInPrompt": "Sign in to see your profile.",
+    "loading": "Loading your profile...",
+    "loadError": "Unable to load your profile.",
+    "error": "Unable to save. Try again.",
+    "changeBanner": "Change banner",
+    "removeBanner": "Remove banner",
+    "changeAvatar": "Change profile picture",
+    "editAvatar": "Edit",
+    "removeAvatar": "Remove profile picture",
+    "imageError": "The image must be a JPG, PNG or WebP file of 2 MB at most.",
+    "stats": {
+      "games": "Games",
+      "finished": "Finished",
+      "ratings": "Ratings",
+      "reviews": "Reviews"
+    },
+    "bioLabel": "Your bio",
+    "bioEmpty": "No bio yet. Introduce yourself in a few words.",
+    "edit": "Edit profile",
+    "editTitle": "Edit profile",
+    "nameLabel": "Display name",
+    "deleteAccount": "Delete my account",
+    "deleteWarning": "Your ratings, reviews, favorites and images will be permanently deleted. This cannot be undone.",
+    "passwordLabel": "Confirm with your password",
+    "deleteConfirm": "Delete permanently",
+    "wrongPassword": "Incorrect password.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "favoritesTitle": "Favorite games",
+    "addFavorite": "Add a favorite",
+    "removeFavorite": "Remove {game} from favorites",
+    "pickTitle": "Pick a favorite game",
+    "close": "Close",
+    "activityTitle": "Recent activity",
+    "activityEmpty": "No ratings or reviews yet.",
+    "score": "Rated {score} out of 5",
+    "gamesTitle": "My games"
+  },
+  "reviews": {
+    "title": "Player reviews",
+    "empty": "No reviews yet. Be the first to share yours!",
+    "loading": "Loading reviews...",
+    "error": "Unable to load reviews.",
+    "like": "Like {author}’s review",
+    "unlike": "Unlike {author}’s review",
+    "signInToLike": "Sign in to like this review",
+    "likeError": "Unable to save your like. Try again."
   }
 }

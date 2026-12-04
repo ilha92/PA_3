@@ -13,6 +13,8 @@ class GameSearchController extends Controller
     {
         $validated = $request->validate([
             'q' => ['required', 'string', 'min:1', 'max:100'],
+            'genres' => ['array'],
+            'genres.*' => ['string', 'max:100'],
         ]);
 
         $query = mb_strtolower(trim($validated['q']));
@@ -21,9 +23,9 @@ class GameSearchController extends Controller
             ->withAvg('ratings', 'score')
             ->withCount('ratings')
             ->whereRaw('LOWER(title) LIKE ?', ["%{$query}%"])
+            ->withAnyGenre($validated['genres'] ?? [])
             ->orderBy('title')
-            ->limit(50)
-            ->get();
+            ->paginate(20);
 
         return GameResource::collection($games);
     }

@@ -1,0 +1,56 @@
+# Serveur HTTPS (production). ${SERVER_NAME} est remplacé au démarrage par la variable SERVER_NAME.
+
+# Tout le trafic HTTP est redirigé vers HTTPS.
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+    server_tokens off;
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# L'adresse avec « www. » renvoie vers l'adresse sans « www. » (le site et la connexion
+# n'existent que sur ${SERVER_NAME}). Le certificat doit couvrir les deux noms.
+server {
+    listen 80;
+    server_name www.${SERVER_NAME};
+    server_tokens off;
+
+    location / {
+        return 301 https://${SERVER_NAME}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.${SERVER_NAME};
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    return 301 https://${SERVER_NAME}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${SERVER_NAME};
+
+    # Le certificat Let's Encrypt, créé avec certbot sur le serveur.
+    ssl_certificate /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Le navigateur n'ouvrira ce site qu'en HTTPS pendant un an.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    include /etc/nginx/app-common.conf;
+}

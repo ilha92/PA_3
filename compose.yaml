@@ -29,6 +29,11 @@ services:
       DB_USERNAME: ${DB_USERNAME:-replay}
       DB_PASSWORD: ${DB_PASSWORD:-replay}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      # En développement, les mails partent vers Mailpit (voir http://localhost:8025).
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@replay.test}
     volumes:
       - ./backend:/app
       - ./.env:/app/.env
@@ -37,6 +42,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Faux serveur de mails pour le développement : il garde les mails au lieu de les envoyer.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - '${MAILPIT_PORT:-8025}:8025'
 
   frontend:
     build:

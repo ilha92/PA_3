@@ -20,7 +20,7 @@ docker compose up -d --build
 docker compose exec backend php artisan key:generate
 docker compose restart backend
 docker compose exec backend php artisan migrate --force
-docker compose exec backend php artisan db:seed --class=GameSeeder --force
+docker compose exec backend php artisan games:import
 ```
 
 La génération de clé est nécessaire une seule fois après la création du `.env`. Le redémarrage du backend lui fait relire cette clé. Ne remplace pas ensuite une clé déjà utilisée sans raison : elle sert notamment au chiffrement des sessions.
@@ -37,18 +37,19 @@ Si le `Dockerfile` ou les dépendances d’image changent, reconstruis le servic
 docker compose up -d --build backend
 ```
 
-Le seeder ajoute les jeux de démonstration et peut être relancé sans créer de doublons. Il ne faut pas utiliser `docker compose down -v` sauf si tu veux supprimer aussi le volume PostgreSQL et les données locales.
+`games:import` copie des jeux IGDB dans PostgreSQL. Il faut `TWITCH_CLIENT_ID` et `TWITCH_CLIENT_SECRET` dans le `.env` racine (voir [documentation/catalogue.md](documentation/catalogue.md)). On peut le relancer pour mettre à jour le catalogue. Il ne faut pas utiliser `docker compose down -v` sauf si tu veux supprimer aussi le volume PostgreSQL et les données locales.
 
 ## Catalogue des jeux
 
-Les jeux sont stockés dans PostgreSQL. La migration `backend/database/migrations/2026_11_12_000000_create_games_table.php` crée la table, le modèle est `App\\Models\\Game`, et `GameSeeder` ajoute les données de démonstration.
+Les jeux sont stockés dans PostgreSQL. La migration `backend/database/migrations/2026_11_12_000000_create_games_table.php` crée la table, le modèle est `App\Models\Game`, et `php artisan games:import` copie le catalogue depuis IGDB. Le détail de cette copie et le contrat de l'API locale sont dans [documentation/catalogue.md](documentation/catalogue.md).
 
 Routes disponibles :
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
 | `GET` | `/api/health` | Vérifie que l’API répond. |
-| `GET` | `/api/games` | Retourne le catalogue complet. |
+| `GET` | `/api/games?page=1&genres[]=Adventure` | Retourne le catalogue paginé (20 jeux par page), filtrable par genre. |
+| `GET` | `/api/genres` | Retourne la liste des genres du catalogue. |
 | `GET` | `/api/games/search?q=elden` | Recherche dans les titres; `q` est obligatoire et limité à 100 caractères. |
 | `GET` | `/api/games/{slug}` | Retourne la fiche d’un jeu identifié par son slug. |
 | `GET` | `/api/user` | Retourne l’utilisateur connecté via Sanctum. |
@@ -57,15 +58,33 @@ Les réponses de jeux sont mises au format frontend par `GameResource` (`release
 
 ## Recherche et genres
 
-La page d’accueil charge le catalogue avec `GET /api/games`. La recherche par nom appelle `GET /api/games/search`. Les fiches de jeu utilisent `GET /api/games/{slug}`.
+La page d’accueil charge la première page du catalogue avec `GET /api/games?page=1`, et le bouton « Voir plus de jeux » charge les suivantes. La recherche par nom appelle `GET /api/games/search`. Les fiches de jeu utilisent `GET /api/games/{slug}`.
 
-Le menu des genres est construit à partir des genres présents dans les jeux reçus de l’API. Il permet de rechercher un genre dans la liste et d’en sélectionner plusieurs. Un jeu est affiché s’il correspond à au moins un genre sélectionné. Quand un titre est aussi saisi, le frontend filtre par genre les résultats de la recherche API. Le tri (insertion, rapide ou fusion) reste exécuté dans le frontend.
+Le menu des genres est rempli par `GET /api/genres`. Il permet de rechercher un genre dans la liste et d’en sélectionner plusieurs. Un jeu est affiché s’il correspond à au moins un genre sélectionné ; ce filtre est fait côté serveur (`genres[]`). Quand un titre est aussi saisi, le frontend filtre par genre les résultats de la recherche API. Le tri (insertion, rapide ou fusion) reste exécuté dans le frontend, sur les jeux déjà chargés.
 
 ## Authentification
 
 Le dépôt inclut les routes d’authentification Laravel Breeze et l’authentification API par Sanctum. Les requêtes du frontend utilisent les sessions Laravel; les origines locales figurent dans `SANCTUM_STATEFUL_DOMAINS` et `FRONTEND_URL`.
 
 Voir aussi [documentation/authentification.md](documentation/authentification.md).
+
+## Profil
+
+La page `/profile` remplace l’ancienne page « Ma bibliothèque » (`/library` y redirige). Elle regroupe la bannière, la photo de profil, la description, les 4 jeux favoris, les 4 derniers jeux notés ou commentés et tous les jeux suivis, filtrables par statut. Le bouton « Modifier le profil » ouvre une fenêtre pour changer le nom et la description, ou supprimer le compte.
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| `GET` | `/api/profile` | Profil de l’utilisateur connecté : nom, description, bannière, photo, statistiques, favoris, activité récente. |
+| `PUT` | `/api/profile` | Enregistre `name` (obligatoire) et `bio` (300 caractères max). |
+| `DELETE` | `/api/profile` | Supprime le compte et tout ce qui en dépend ; demande `password`, puis ferme la session. |
+| `PUT` | `/api/profile/favorites` | Enregistre `favorites`, la liste ordonnée des id de jeux (4 max). |
+| `POST` | `/api/profile/{banner\|avatar}` | Importe la bannière ou la photo de profil (champ `image`, JPG, PNG ou WebP, 2 Mo max). |
+| `DELETE` | `/api/profile/{banner\|avatar}` | Retire la bannière ou la photo de profil. |
+| `GET` | `/api/users/{id}/{banner\|avatar}` | Route publique qui sert l’image. |
+
+Les images sont stockées dans `backend/storage/app/private/banners` et `avatars` (volume `backend-storage` en production) et servies par Laravel, sans configuration nginx. Les routes d’écriture renvoient le profil complet, que le frontend affiche directement. Sans bannière, la page affiche le dégradé du site ; sans photo, l’initiale du nom.
+
+Voir aussi [documentation/profil.md](documentation/profil.md).
 
 ## Vérification et dépannage
 

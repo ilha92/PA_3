@@ -1,0 +1,14 @@
+# HTTPS en production : s'ajoute à compose.prod.yaml.
+# docker compose -f compose.prod.yaml -f compose.https.yaml --env-file .env.production up -d --build
+services:
+  web:
+    ports:
+      - '${HTTPS_PORT:-443}:443'
+    environment:
+      # nginx remplace ${SERVER_NAME} dans https.conf.template au démarrage.
+      SERVER_NAME: ${SERVER_NAME:?SERVER_NAME manquant dans .env.production}
+    volumes:
+      # Remplace la configuration HTTP par la configuration HTTPS.
+      - ./deploy/nginx/https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # Les certificats créés par certbot sur le serveur (lecture seule).
+      - ${LETSENCRYPT_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro
