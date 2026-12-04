@@ -123,7 +123,7 @@ Dans `.env.production`, `SERVER_NAME` doit contenir le domaine, sans `https://`.
 
 ### Créer le certificat (une seule fois)
 
-Le domaine doit déjà pointer vers l'IP du serveur, et les ports 80 et 443 doivent être ouverts dans le pare-feu. À lancer **dans le dossier du projet**, avant le premier `up` (le port 80 doit être libre). Remplacer `TON_EMAIL` et `TON_DOMAINE` :
+Le domaine doit déjà pointer vers l'IP du serveur, et les ports 80 et 443 doivent être ouverts dans le pare-feu. Avec un vrai nom de domaine, il faut aussi un enregistrement `A` pour `www.TON_DOMAINE` (même IP), et le certificat doit couvrir les deux noms : voir « L'adresse avec www » plus bas. À lancer **dans le dossier du projet**, avant le premier `up` (le port 80 doit être libre). Remplacer `TON_EMAIL` et `TON_DOMAINE` :
 
 ```bash
 sudo apt install -y certbot
@@ -141,6 +141,24 @@ Le certificat dure 90 jours. Le paquet `certbot` installe un minuteur qui tente 
 ```bash
 sudo certbot renew --dry-run
 ```
+
+### L'adresse avec `www`
+
+Avec un vrai nom de domaine (par exemple `replay-jeux.com`), les visiteurs peuvent aussi taper `www.replay-jeux.com`. Pour que ça marche sans avertissement :
+
+1. **DNS** : ajouter chez le registrar un enregistrement `A` pour `www` vers l'IP du serveur. Vérifier avec `dig +short www.TON_DOMAINE`.
+2. **Certificat** : il doit couvrir les deux noms. Sur le serveur, dans le dossier du projet (le site est coupé quelques secondes) :
+
+   ```bash
+   sudo certbot certonly --standalone --expand -d TON_DOMAINE -d www.TON_DOMAINE \
+     --pre-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production stop web || true" \
+     --post-hook "docker compose --project-directory $PWD -f $PWD/compose.prod.yaml -f $PWD/compose.https.yaml --env-file $PWD/.env.production start web || true"
+   ```
+
+   Le certificat garde le même dossier (`/etc/letsencrypt/live/TON_DOMAINE/`). On le vérifie avec `sudo certbot certificates` : les deux noms doivent apparaître dans « Domains ».
+3. **Redirection** : nginx renvoie `www.TON_DOMAINE` vers `TON_DOMAINE` (voir `deploy/nginx/https.conf.template`). La connexion et les cookies n'existent que sur l'adresse sans `www`. Après un `git pull`, recréer nginx : `dcp up -d --force-recreate web`.
+
+Sans le certificat pour `www`, le navigateur affiche « Non sécurisé » avant même la redirection. Avec un sous-domaine DuckDNS, `www.` n'existe pas : cette étape ne concerne que les vrais domaines.
 
 ### Lancer le site avec HTTPS
 
@@ -170,8 +188,8 @@ Le site est alors sur https://localhost:8443.
 
 À faire quand on passe à un autre nom (vrai domaine acheté, autre sous-domaine DuckDNS…). Le site actuel reste en ligne tant que le nouveau certificat n'est pas obtenu.
 
-1. **Faire pointer le nouveau nom vers l'IP du serveur** (enregistrement `A` chez le registrar, ou champ « current ip » sur DuckDNS). Vérifier avec `dig +short NOUVEAU_NOM`.
-2. **Créer le certificat du nouveau nom** (le site est coupé une dizaine de secondes). Le compte Let's Encrypt existe déjà, pas besoin de l'e-mail :
+1. **Faire pointer le nouveau nom vers l'IP du serveur** (enregistrement `A` chez le registrar, ou champ « current ip » sur DuckDNS). Pour un vrai domaine, ajouter aussi `www`. Vérifier avec `dig +short NOUVEAU_NOM` (et `www.NOUVEAU_NOM`). Chez OVH, supprimer l'enregistrement `AAAA` du domaine s'il existe : le serveur n'a pas d'adresse IPv6.
+2. **Créer le certificat du nouveau nom** (le site est coupé une dizaine de secondes). Le compte Let's Encrypt existe déjà, pas besoin de l'e-mail. Avec un vrai domaine, ajouter `-d www.NOUVEAU_NOM` (sinon `www` affiche « Non sécurisé »). Le nom doit être complet, avec l'extension (`.com`, `.fr`…) :
 
    ```bash
    cd ~/PA_3
@@ -195,7 +213,7 @@ Le site est alors sur https://localhost:8443.
 
 Les sessions ouvertes sont invalidées au changement (le domaine des cookies change) : les utilisateurs devront se reconnecter. L'ancienne adresse affichera un avertissement de certificat.
 
-Si l'adresse ne s'ouvre pas tout de suite dans le navigateur alors que `dig @1.1.1.1 NOUVEAU_NOM` répond, c'est le cache DNS local : attendre quelques minutes.
+Si l'adresse ne s'ouvre pas tout de suite dans le navigateur alors que `dig @1.1.1.1 NOUVEAU_NOM` répond, c'est le cache DNS local (l'ancienne adresse est encore mémorisée) : lancer `resolvectl flush-caches`, redémarrer le navigateur, ou attendre quelques minutes.
 
 ## Donner l'accès au serveur à un coéquipier
 
