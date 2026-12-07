@@ -138,6 +138,16 @@
     "resetDone": "Ton mot de passe est modifié. Tu peux te connecter."
   },
   "catalog": {
+    "title": "Catalogue de jeux vidéo",
+    "empty": "Aucun jeu dans le catalogue.",
+    "pagination": "Pagination du catalogue",
+    "pageStatus": "Page {current} sur {last} · {total} au total",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "choosePage": "Numéro de page",
+    "goToPage": "Aller",
+    "requestError": "Le catalogue n’a pas pu être chargé. Réessaie dans un instant.",
+    "retry": "Réessayer",
     "loading": "Chargement du catalogue...",
     "error": "Impossible de charger les jeux. Vérifie que le serveur backend est démarré."
   },

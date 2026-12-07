@@ -138,6 +138,16 @@
     "resetDone": "Your password has been changed. You can sign in."
   },
   "catalog": {
+    "title": "Video game catalogue",
+    "empty": "There are no games in the catalogue.",
+    "pagination": "Catalogue pagination",
+    "pageStatus": "Page {current} of {last} · {total} total",
+    "previous": "Previous",
+    "next": "Next",
+    "choosePage": "Page number",
+    "goToPage": "Go",
+    "requestError": "The catalogue could not be loaded. Please try again in a moment.",
+    "retry": "Try again",
     "loading": "Loading game catalogue...",
     "error": "Unable to load games. Check that the backend server is running."
   },
