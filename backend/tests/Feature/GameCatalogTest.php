@@ -38,16 +38,17 @@ class GameCatalogTest extends TestCase
             ->assertJsonCount(25, 'data');
     }
 
-    public function test_seuls_les_champs_d_une_carte_de_jeu_sont_envoyes(): void
+    public function test_seuls_les_champs_d_une_carte_de_jeu_et_les_genres_sont_envoyes(): void
     {
         $this->creerJeu('hades', 'Hades');
 
         $jeu = $this->getJson('/api/games/all')->assertOk()->json('data.0');
 
         $this->assertSame([
-            'id', 'slug', 'title', 'releaseYear', 'developer', 'coverUrl',
+            'id', 'slug', 'title', 'releaseYear', 'developer', 'genres', 'coverUrl',
             'rating', 'communityRating', 'communityRatingCount',
         ], array_keys($jeu));
+        $this->assertSame(['Adventure'], $jeu['genres']);
     }
 
     public function test_la_note_des_joueurs_est_la_moyenne_arrondie(): void

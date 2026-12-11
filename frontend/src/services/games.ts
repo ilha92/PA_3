@@ -44,8 +44,8 @@ export async function getGamePage(
   return getPaginatedGames('/games', new URLSearchParams(), page, genres, signal)
 }
 
-// Un jeu tel que le renvoie /api/games/all : seulement les champs d'une carte de jeu.
-type CatalogEntry = Omit<Game, 'genres' | 'backgroundUrl' | 'summary'>
+// Les champs d'une carte et les genres utilisés par le filtre du catalogue.
+type CatalogEntry = Omit<Game, 'backgroundUrl' | 'summary'>
 
 // Gardé en mémoire : tout le catalogue n'est téléchargé qu'une seule fois.
 let allGamesRequest: Promise<Game[]> | undefined
@@ -55,7 +55,7 @@ export function getAllGames(): Promise<Game[]> {
   if (!allGamesRequest) {
     allGamesRequest = getApiData<{ data: CatalogEntry[] }>('/games/all').then((result) =>
       // Les champs non envoyés sont remplis à vide pour avoir un vrai objet Game.
-      result.data.map((entry) => ({ ...entry, genres: [], backgroundUrl: null, summary: null })),
+      result.data.map((entry) => ({ ...entry, backgroundUrl: null, summary: null })),
     )
     // En cas d'erreur, on oublie la requête pour pouvoir réessayer.
     allGamesRequest.catch(() => {
