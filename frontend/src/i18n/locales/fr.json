@@ -45,6 +45,16 @@
     "releasedIn": "Sorti en {year}",
     "searchLabel": "Rechercher un jeu par nom",
     "searchPlaceholder": "Saisis un titre",
+    "unifiedSearchLabel": "Rechercher un jeu ou un utilisateur",
+    "unifiedSearchPlaceholder": "Saisis un titre ou un nom affiché",
+    "gamesHeading": "Jeux vidéo",
+    "usersHeading": "Utilisateurs",
+    "gamesLoading": "Recherche de jeux vidéo…",
+    "usersLoading": "Recherche d’utilisateurs…",
+    "gamesError": "Impossible de charger les résultats des jeux vidéo.",
+    "usersError": "Impossible de charger les résultats des utilisateurs.",
+    "noUsers": "Aucun utilisateur trouvé.",
+    "noMatches": "Aucun résultat.",
     "chooseGenres": "Choisir les genres",
     "searchGenre": "Rechercher un genre",
     "genreCount": "{count} genre(s)",
@@ -223,6 +233,14 @@
     "empty": "Aucun jeu ici pour le moment. Ajoute des jeux depuis leur fiche.",
     "loading": "Chargement de ta bibliothèque...",
     "error": "Impossible de charger ta bibliothèque."
+  },
+  "publicProfile": {
+    "title": "Profil public — Replay",
+    "namedTitle": "{name} — Replay",
+    "loading": "Chargement du profil…",
+    "error": "Impossible de charger le profil.",
+    "notFound": "Ce profil est introuvable.",
+    "retry": "Réessayer"
   },
   "profile": {
     "meta": "Mon profil — Replay",

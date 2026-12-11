@@ -5,18 +5,7 @@ import {
 } from '../algorithms/compareGames'
 import { insertionSort, mergeSort, quickSort, type SortAlgorithm } from '../algorithms/sorting'
 import type { Game } from '../types/game'
-import { apiUrl } from './api'
-
-async function getApiData<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${apiUrl}${path}`, {
-    headers: { Accept: 'application/json' },
-    signal,
-  })
-
-  if (!response.ok) throw new Error('Game API request failed')
-
-  return response.json() as Promise<T>
-}
+import { apiUrl, getApiData } from './api'
 
 export type GamePage = {
   games: Game[]

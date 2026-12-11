@@ -5,6 +5,17 @@ export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/ap
 )
 export const apiOrigin = apiUrl.replace(/\/api$/, '')
 
+export async function getApiData<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${apiUrl}${path}`, {
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  if (!response.ok) throw new Error(`API request failed (${response.status})`)
+
+  return response.json() as Promise<T>
+}
+
 function xsrfToken(): string {
   const cookie = document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='))
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : ''

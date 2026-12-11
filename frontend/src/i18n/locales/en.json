@@ -45,6 +45,16 @@
     "releasedIn": "Released in {year}",
     "searchLabel": "Search games by title",
     "searchPlaceholder": "Enter a game title",
+    "unifiedSearchLabel": "Search for a game or a user",
+    "unifiedSearchPlaceholder": "Enter a game title or a display name",
+    "gamesHeading": "Video games",
+    "usersHeading": "Users",
+    "gamesLoading": "Searching for video games…",
+    "usersLoading": "Searching for users…",
+    "gamesError": "Unable to load video game results.",
+    "usersError": "Unable to load user results.",
+    "noUsers": "No users found.",
+    "noMatches": "No results.",
     "chooseGenres": "Choose genres",
     "searchGenre": "Search genres",
     "genreCount": "{count} genre(s)",
@@ -223,6 +233,14 @@
     "empty": "No games here yet. Add games from their page.",
     "loading": "Loading your library...",
     "error": "Unable to load your library."
+  },
+  "publicProfile": {
+    "title": "Public profile — Replay",
+    "namedTitle": "{name} — Replay",
+    "loading": "Loading profile…",
+    "error": "Unable to load the profile.",
+    "notFound": "This profile could not be found.",
+    "retry": "Try again"
   },
   "profile": {
     "meta": "My profile — Replay",
