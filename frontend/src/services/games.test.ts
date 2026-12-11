@@ -34,7 +34,22 @@ describe('sortGamesWithTiming', () => {
   })
 
   it('ne mesure rien quand il n’y a pas assez de jeux à trier', () => {
-    expect(sortGamesWithTiming([], 'quick', 'fr')).toEqual({ games: [], duration: 0 })
+    expect(sortGamesWithTiming([], 'quick', 'fr')).toEqual({
+      games: [],
+      duration: 0,
+      comparisons: 0,
+    })
     expect(sortGamesWithTiming([game('a')], 'quick', 'fr').duration).toBe(0)
+  })
+
+  it('compte les comparaisons faites par l’algorithme', () => {
+    const games = [game('d'), game('c'), game('b'), game('a')]
+
+    // Liste à l'envers : l'insertion compare chaque jeu à tous ceux déjà placés (1 + 2 + 3).
+    expect(sortGamesWithTiming(games, 'insertion', 'fr').comparisons).toBe(6)
+    // Le tri par note utilise les mêmes algorithmes, avec une autre comparaison.
+    expect(sortGamesWithTiming(games, 'merge', 'fr', 'rating', 'desc').comparisons).toBeGreaterThan(
+      0,
+    )
   })
 })

@@ -1,3 +1,8 @@
+import {
+  createGameComparator,
+  type SortCriterion,
+  type SortOrder,
+} from '../algorithms/compareGames'
 import { insertionSort, mergeSort, quickSort, type SortAlgorithm } from '../algorithms/sorting'
 import type { Game } from '../types/game'
 import { apiUrl } from './api'
@@ -50,6 +55,33 @@ export async function getGamePage(
   return getPaginatedGames('/games', new URLSearchParams(), page, genres, signal)
 }
 
+// Un jeu tel que le renvoie /api/games/all : seulement les champs d'une carte de jeu.
+type CatalogEntry = Omit<Game, 'genres' | 'backgroundUrl' | 'summary'>
+
+// Gardé en mémoire : tout le catalogue n'est téléchargé qu'une seule fois.
+let allGamesRequest: Promise<Game[]> | undefined
+
+// Récupère tout le catalogue d'un coup, pour le trier dans le navigateur.
+export function getAllGames(): Promise<Game[]> {
+  if (!allGamesRequest) {
+    allGamesRequest = getApiData<{ data: CatalogEntry[] }>('/games/all').then((result) =>
+      // Les champs non envoyés sont remplis à vide pour avoir un vrai objet Game.
+      result.data.map((entry) => ({ ...entry, genres: [], backgroundUrl: null, summary: null })),
+    )
+    // En cas d'erreur, on oublie la requête pour pouvoir réessayer.
+    allGamesRequest.catch(() => {
+      allGamesRequest = undefined
+    })
+  }
+
+  return allGamesRequest
+}
+
+// Oublie le catalogue gardé en mémoire (utilisé par les tests, pour repartir de zéro).
+export function clearAllGamesCache(): void {
+  allGamesRequest = undefined
+}
+
 export async function getGenres(): Promise<string[]> {
   const result = await getApiData<{ data: string[] }>('/genres')
   return result.data
@@ -76,42 +108,71 @@ export async function getGameBySlug(slug: string): Promise<Game | undefined> {
   return result.data
 }
 
-export function sortGames(gameList: Game[], algorithm: SortAlgorithm, locale: string): Game[] {
-  // Le comparateur est créé une seule fois par tri : localeCompare avec options le recrée à chaque appel (100 fois plus lent).
-  const collator = new Intl.Collator(locale, { sensitivity: 'base' })
-  const compareByTitle = (firstGame: Game, secondGame: Game) =>
-    collator.compare(firstGame.title, secondGame.title)
-
+// Lance l'algorithme choisi avec la fonction de comparaison donnée.
+function runSort<T>(list: T[], algorithm: SortAlgorithm, compare: (a: T, b: T) => number): T[] {
   switch (algorithm) {
     case 'quick':
-      return quickSort(gameList, compareByTitle)
+      return quickSort(list, compare)
     case 'merge':
-      return mergeSort(gameList, compareByTitle)
+      return mergeSort(list, compare)
     default:
-      return insertionSort(gameList, compareByTitle)
+      return insertionSort(list, compare)
   }
+}
+
+// Trie les jeux avec un algorithme du cours, par titre, note des joueurs ou année.
+export function sortGames(
+  gameList: Game[],
+  algorithm: SortAlgorithm,
+  locale: string,
+  criterion: SortCriterion = 'title',
+  order: SortOrder = 'asc',
+): Game[] {
+  return runSort(gameList, algorithm, createGameComparator(criterion, order, locale))
 }
 
 // Durée minimale de la mesure, en ms : le navigateur arrondit performance.now(), un seul tri serait trop court.
 const MEASURE_TIME = 10
 
-// Trie les jeux et renvoie aussi le temps moyen d'un tri, en ms.
+export type TimedSort = {
+  games: Game[]
+  // Temps moyen d'un tri, en ms.
+  duration: number
+  // Nombre de fois où l'algorithme a comparé deux jeux.
+  comparisons: number
+}
+
+// Trie les jeux et renvoie aussi le temps moyen d'un tri et le nombre de comparaisons.
 export function sortGamesWithTiming(
   gameList: Game[],
   algorithm: SortAlgorithm,
   locale: string,
-): { games: Game[]; duration: number } {
-  // Ce premier tri donne le résultat et sert de mise en route : il n'est pas chronométré.
-  const games = sortGames(gameList, algorithm, locale)
-  if (gameList.length < 2) return { games, duration: 0 }
+  criterion: SortCriterion = 'title',
+  order: SortOrder = 'asc',
+): TimedSort {
+  const compare = createGameComparator(criterion, order, locale)
 
-  // On répète le tri pendant au moins 10 ms, puis on divise par le nombre de tris.
+  // Premier tri : il donne le résultat et compte les comparaisons.
+  let comparisons = 0
+  const countingCompare = (first: Game, second: Game) => {
+    comparisons += 1
+    return compare(first, second)
+  }
+  const firstStart = performance.now()
+  const games = runSort(gameList, algorithm, countingCompare)
+  const firstDuration = performance.now() - firstStart
+  if (gameList.length < 2) return { games, duration: 0, comparisons }
+
+  // Un tri long (au moins 10 ms) est déjà bien mesuré : on ne le refait pas, la page resterait figée deux fois.
+  if (firstDuration >= MEASURE_TIME) return { games, duration: firstDuration, comparisons }
+
+  // Tri court : on le répète pendant au moins 10 ms, puis on divise par le nombre de tris.
   let runs = 0
   const start = performance.now()
   do {
-    sortGames(gameList, algorithm, locale)
+    runSort(gameList, algorithm, compare)
     runs += 1
   } while (performance.now() - start < MEASURE_TIME)
 
-  return { games, duration: (performance.now() - start) / runs }
+  return { games, duration: (performance.now() - start) / runs, comparisons }
 }
