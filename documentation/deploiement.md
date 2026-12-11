@@ -14,13 +14,16 @@ Le site et l'API sont sur le **même domaine** : nginx envoie `/api`, `/sanctum`
 
 | Élément | Valeur |
 | --- | --- |
-| Adresse du site | https://replay-jeux.duckdns.org |
+| Adresse du site | https://replay-jeux.com (`www.replay-jeux.com` redirige vers cette adresse) |
 | Serveur | VPS OVHcloud (Ubuntu), utilisateur `ilias`, connexion SSH par clé uniquement |
 | Dossier du projet sur le serveur | `~/PA_3` (branche `main`) |
 | Sauvegardes | `~/backups`, chaque nuit à 3 h UTC |
-| Nom de domaine | sous-domaine gratuit DuckDNS, géré depuis https://www.duckdns.org |
+| Nom de domaine | `replay-jeux.com`, acheté chez OVHcloud |
+| Certificat HTTPS | Let's Encrypt pour `replay-jeux.com` et `www.replay-jeux.com`, renouvelé automatiquement |
 
-Le nom `replay-jeux` appartient au compte DuckDNS qui l'a créé : il faut garder l'accès à ce compte. Si un jour on achète un vrai domaine, la procédure est dans « Changer de nom de domaine » plus bas.
+Le domaine se gère dans l'espace client OVHcloud : **Web Cloud**, **Noms de domaine**, `replay-jeux.com`, onglet **Zone DNS**. Deux enregistrements `A` pointent vers l'IP du serveur : un pour le domaine, un pour `www`. Il n'y a pas d'enregistrement `AAAA`, car le serveur n'a pas d'adresse IPv6.
+
+Le domaine est loué **pour un an** : il faut le renouveler chez OVHcloud avant sa date d'expiration, sinon le site devient inaccessible et le nom peut être racheté par quelqu'un d'autre. L'ancienne adresse `replay-jeux.duckdns.org` n'est plus utilisée.
 
 ## Les fichiers
 
@@ -311,7 +314,7 @@ dcp up -d --force-recreate backend
 - Le mot de passe d'application est un secret : il reste dans `.env.production`, jamais sur GitHub ni dans une discussion.
 - `MAIL_FROM_ADDRESS` doit être l'adresse Gmail elle-même, sinon Google la remplace.
 - Gmail permet environ 500 mails par jour : largement assez pour le projet.
-- Notre nom de domaine (DuckDNS) ne permet pas de configurer SPF/DKIM : certains mails peuvent arriver dans les **spams**. Penser à regarder le dossier spam pendant les tests.
+- Les mails partent de l'adresse Gmail, pas d'une adresse `@replay-jeux.com`. Un compte Gmail récent peut voir ses premiers mails arriver dans les **spams** : penser à regarder ce dossier pendant les tests. Envoyer depuis `@replay-jeux.com` demanderait un service d'envoi et des enregistrements SPF/DKIM dans la zone DNS OVH.
 - En cas de problème, `dcp logs backend` montre l'erreur d'envoi.
 
 ## Sécurité : à ne pas oublier
