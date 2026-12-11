@@ -231,8 +231,9 @@
   "library": {
     "all": "Tous",
     "empty": "Aucun jeu ici pour le moment. Ajoute des jeux depuis leur fiche.",
-    "loading": "Chargement de ta bibliothèque...",
-    "error": "Impossible de charger ta bibliothèque."
+    "loading": "Chargement des jeux...",
+    "error": "Impossible de charger les jeux.",
+    "emptyPublic": "Aucun jeu ici pour le moment."
   },
   "publicProfile": {
     "title": "Profil public — Replay",
@@ -281,7 +282,7 @@
     "activityTitle": "Activité récente",
     "activityEmpty": "Aucune note ni aucun avis pour le moment.",
     "score": "Noté {score} sur 5",
-    "gamesTitle": "Mes jeux"
+    "gamesTitle": "Jeux"
   },
   "reviews": {
     "title": "Avis des joueurs",

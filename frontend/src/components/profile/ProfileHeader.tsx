@@ -12,7 +12,7 @@ type ProfileHeaderProps =
       onEdit: () => void
     }
   | {
-      profile: Pick<Profile, 'name' | 'bio' | 'avatarUrl' | 'bannerUrl'>
+      profile: Profile
       busy?: never
       onUpload?: never
       onRemove?: never
@@ -39,7 +39,6 @@ function ImageInput(props: { disabled: boolean; onFile: (file: File) => void }) 
 
 export function ProfileHeader(props: ProfileHeaderProps) {
   const { locale, t } = useI18n()
-  const personalProfile = () => ('stats' in props.profile ? props.profile : undefined)
 
   const buttonClass =
     'border-foam/30 bg-deep/60 text-foam hover:border-aqua hover:text-aqua cursor-pointer rounded-pill border px-4 py-2 text-[0.68rem] font-medium tracking-[0.18em] uppercase backdrop-blur-md transition-colors'
@@ -138,18 +137,14 @@ export function ProfileHeader(props: ProfileHeaderProps) {
             </div>
             <div class="min-w-0">
               <h1 class="wordmark text-display pr-4 break-words">{props.profile.name}</h1>
-              <Show when={personalProfile()}>
-                {(profile) => (
-                  <p class="text-mist mt-3 text-sm">
-                    {t('profile.memberSince', {
-                      date: new Date(profile().memberSince).toLocaleDateString(locale(), {
-                        month: 'long',
-                        year: 'numeric',
-                      }),
-                    })}
-                  </p>
-                )}
-              </Show>
+              <p class="text-mist mt-3 text-sm">
+                {t('profile.memberSince', {
+                  date: new Date(props.profile.memberSince).toLocaleDateString(locale(), {
+                    month: 'long',
+                    year: 'numeric',
+                  }),
+                })}
+              </p>
               <Show when={props.onEdit}>
                 <button
                   type="button"
@@ -181,24 +176,20 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           </Show>
         </div>
 
-        <Show when={personalProfile()}>
-          {(profile) => (
-            <dl class="flex gap-8 md:gap-12">
-              <For each={STAT_KEYS}>
-                {(key) => (
-                  <div class="flex flex-col-reverse gap-2">
-                    <dt class="text-mist text-[0.68rem] tracking-[0.18em] uppercase">
-                      {t(`profile.stats.${key}`)}
-                    </dt>
-                    <dd class="font-display text-numeral chrome-text font-bold">
-                      {profile().stats[key]}
-                    </dd>
-                  </div>
-                )}
-              </For>
-            </dl>
-          )}
-        </Show>
+        <dl class="flex gap-8 md:gap-12">
+          <For each={STAT_KEYS}>
+            {(key) => (
+              <div class="flex flex-col-reverse gap-2">
+                <dt class="text-mist text-[0.68rem] tracking-[0.18em] uppercase">
+                  {t(`profile.stats.${key}`)}
+                </dt>
+                <dd class="font-display text-numeral chrome-text font-bold">
+                  {props.profile.stats[key]}
+                </dd>
+              </div>
+            )}
+          </For>
+        </dl>
       </div>
     </header>
   )
