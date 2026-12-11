@@ -3,12 +3,12 @@ import { useI18n } from '../../i18n'
 import { getLibrary, STATUSES, type TrackingStatus } from '../../services/tracking'
 import { GameCard } from '../ui/GameCard'
 
-export function ProfileLibrary() {
+export function ProfileLibrary(props: { userId: string; editable: boolean }) {
   const { t } = useI18n()
   const [filter, setFilter] = createSignal<TrackingStatus | undefined>(undefined)
   const [entries] = createResource(
-    () => ({ status: filter() }),
-    (source) => getLibrary(source.status),
+    () => ({ userId: props.userId, status: filter() }),
+    (source) => getLibrary(source.userId, source.status),
   )
   const list = () => (entries.error ? [] : (entries() ?? []))
 
@@ -55,7 +55,7 @@ export function ProfileLibrary() {
         </p>
       </Show>
       <Show when={entries.state === 'ready' && list().length === 0}>
-        <p class="text-mist mt-8">{t('library.empty')}</p>
+        <p class="text-mist mt-8">{t(props.editable ? 'library.empty' : 'library.emptyPublic')}</p>
       </Show>
 
       <ul class="mt-10 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-5 md:gap-x-8">

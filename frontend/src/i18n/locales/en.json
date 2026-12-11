@@ -231,8 +231,9 @@
   "library": {
     "all": "All",
     "empty": "No games here yet. Add games from their page.",
-    "loading": "Loading your library...",
-    "error": "Unable to load your library."
+    "loading": "Loading games...",
+    "error": "Unable to load games.",
+    "emptyPublic": "No games here yet."
   },
   "publicProfile": {
     "title": "Public profile — Replay",
@@ -281,7 +282,7 @@
     "activityTitle": "Recent activity",
     "activityEmpty": "No ratings or reviews yet.",
     "score": "Rated {score} out of 5",
-    "gamesTitle": "My games"
+    "gamesTitle": "Games"
   },
   "reviews": {
     "title": "Player reviews",
