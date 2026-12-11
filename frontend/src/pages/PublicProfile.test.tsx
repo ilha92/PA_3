@@ -16,7 +16,9 @@ afterEach(() => {
 
 function mount(path: string, respond: (path: string) => Response | Promise<Response>) {
   history.replaceState(null, '', path)
-  const fetchApi = vi.fn(async (input: string) => respond(new URL(input).pathname))
+  const fetchApi = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(async (input) =>
+    respond(new URL(input).pathname),
+  )
   vi.stubGlobal('fetch', fetchApi)
   dispose = render(() => <App />, document.body)
   return fetchApi
@@ -39,7 +41,8 @@ const profile = {
   avatarUrl: '/api/users/42/avatar?v=1',
   bannerUrl: '/api/users/42/banner?v=1',
   memberSince: '2026-01-01',
-  stats: { games: 1, finished: 1, ratings: 1, reviews: 1 },
+  stats: { games: 1, finished: 1, ratings: 1, reviews: 1, followers: 0, following: 0 },
+  isFollowing: false,
   favorites: [celeste],
   activity: [
     { game: celeste, score: 5, status: 'termine', review: 'Superbe.', date: '2026-12-01' },
@@ -62,7 +65,10 @@ test('opens a public profile by ID as a guest with favorites, activity and games
   expect(
     Array.from(document.querySelectorAll<HTMLImageElement>('main header img'), (img) => img.src),
   ).toEqual([`${apiOrigin}${profile.bannerUrl}`, `${apiOrigin}${profile.avatarUrl}`])
-  expect(document.querySelector('main header button, main header input')).toBeNull()
+  expect(document.querySelector('main header input')).toBeNull()
+  expect(
+    Array.from(document.querySelectorAll('main header button'), (button) => button.textContent),
+  ).toEqual([fr.profile.follow])
   expect(document.querySelectorAll('#profile-favorites-title + ol li')).toHaveLength(1)
   expect(document.querySelector('main')?.textContent).toContain('Superbe.')
   expect(document.querySelector('main')?.textContent).not.toContain(fr.profile.addFavorite)
@@ -72,6 +78,49 @@ test('opens a public profile by ID as a guest with favorites, activity and games
     ).not.toBeNull(),
   )
   expect(fetchApi.mock.calls.map(([url]) => new URL(url).pathname)).not.toContain('/api/profile')
+})
+
+test('lets a signed-in user follow and unfollow a profile', async () => {
+  const fetchApi = mount('/users/42', (path) => {
+    if (path === '/api/user') return Response.json({ id: 8, name: 'Alex' })
+    if (path === '/sanctum/csrf-cookie') return new Response(null, { status: 204 })
+    if (path === '/api/users/42/follow') {
+      const following = fetchApi.mock.calls.at(-1)?.[1]?.method === 'POST'
+      return Response.json({
+        data: {
+          ...profile,
+          isFollowing: following,
+          stats: { ...profile.stats, followers: Number(following) },
+        },
+      })
+    }
+    return respondAsGuest(path)
+  })
+  const followButton = () => document.querySelector<HTMLButtonElement>('main header button')
+
+  await vi.waitFor(() => expect(followButton()?.textContent).toBe(fr.profile.follow))
+  followButton()?.click()
+  await vi.waitFor(() => expect(followButton()?.textContent).toBe(fr.profile.following))
+  expect(followButton()?.getAttribute('aria-pressed')).toBe('true')
+  expect(document.querySelector('main header dl')?.textContent).toContain(
+    `1${fr.profile.stats.followers}`,
+  )
+
+  followButton()?.click()
+  await vi.waitFor(() => expect(followButton()?.textContent).toBe(fr.profile.follow))
+  expect(
+    fetchApi.mock.calls
+      .filter(([url]) => new URL(url).pathname === '/api/users/42/follow')
+      .map(([, init]) => init?.method),
+  ).toEqual(['POST', 'DELETE'])
+})
+
+test('sends guests to the login page when they try to follow', async () => {
+  mount('/users/42', respondAsGuest)
+
+  await vi.waitFor(() => expect(document.querySelector('main header button')).not.toBeNull())
+  document.querySelector<HTMLButtonElement>('main header button')?.click()
+  await vi.waitFor(() => expect(location.pathname).toBe('/login'))
 })
 
 test('redirects to the personal profile when the signed-in user opens their own page', async () => {

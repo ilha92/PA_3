@@ -260,7 +260,9 @@
       "games": "Games",
       "finished": "Finished",
       "ratings": "Ratings",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "followers": "Followers",
+      "following": "Following"
     },
     "bioLabel": "Your bio",
     "bioEmpty": "No bio yet. Introduce yourself in a few words.",
@@ -282,7 +284,10 @@
     "activityTitle": "Recent activity",
     "activityEmpty": "No ratings or reviews yet.",
     "score": "Rated {score} out of 5",
-    "gamesTitle": "Games"
+    "gamesTitle": "Games",
+    "follow": "Follow",
+    "following": "Following",
+    "followError": "Unable to update this follow. Try again."
   },
   "reviews": {
     "title": "Player reviews",

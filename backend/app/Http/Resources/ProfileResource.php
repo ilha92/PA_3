@@ -25,7 +25,11 @@ class ProfileResource extends JsonResource
                 'finished' => $this->gameTrackings()->where('status', 'termine')->count(),
                 'ratings' => $this->gameRatings()->count(),
                 'reviews' => $this->gameTrackings()->whereNotNull('review')->where('review', '!=', '')->count(),
+                'followers' => $this->followers()->count(),
+                'following' => $this->following()->count(),
             ],
+            // Vrai si le joueur connecté qui regarde la page suit ce profil (faux pour un visiteur).
+            'isFollowing' => (bool) $request->user('sanctum')?->following()->whereKey($this->id)->exists(),
             'favorites' => GameResource::collection($this->favoriteGames()->get()),
             'activity' => $this->activity(),
         ];

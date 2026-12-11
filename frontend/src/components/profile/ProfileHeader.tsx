@@ -10,16 +10,18 @@ type ProfileHeaderProps =
       onUpload: (type: ProfileImage, file: File) => void
       onRemove: (type: ProfileImage) => void
       onEdit: () => void
+      onFollow?: never
     }
   | {
       profile: Profile
-      busy?: never
+      busy?: boolean
+      onFollow?: () => void
       onUpload?: never
       onRemove?: never
       onEdit?: never
     }
 
-const STAT_KEYS = ['games', 'finished', 'ratings', 'reviews'] as const
+const STAT_KEYS = ['games', 'finished', 'ratings', 'reviews', 'followers', 'following'] as const
 
 function ImageInput(props: { disabled: boolean; onFile: (file: File) => void }) {
   return (
@@ -167,6 +169,25 @@ export function ProfileHeader(props: ProfileHeaderProps) {
                   {t('profile.edit')}
                 </button>
               </Show>
+              <Show when={props.onFollow}>
+                {(follow) => (
+                  <button
+                    type="button"
+                    disabled={props.busy}
+                    aria-pressed={props.profile.isFollowing}
+                    onClick={() => follow()()}
+                    class="rounded-pill mt-4 cursor-pointer border px-5 py-1.5 text-[0.68rem] font-semibold tracking-[0.18em] uppercase transition-colors"
+                    classList={{
+                      'border-aqua bg-aqua text-deep hover:bg-foam hover:border-foam':
+                        !props.profile.isFollowing,
+                      'border-edge text-mist hover:border-sun hover:text-sun':
+                        props.profile.isFollowing,
+                    }}
+                  >
+                    {t(props.profile.isFollowing ? 'profile.following' : 'profile.follow')}
+                  </button>
+                )}
+              </Show>
             </div>
           </div>
           <Show when={props.profile.bio}>
@@ -176,7 +197,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           </Show>
         </div>
 
-        <dl class="flex gap-8 md:gap-12">
+        <dl class="flex flex-wrap gap-x-8 gap-y-6 md:gap-x-10">
           <For each={STAT_KEYS}>
             {(key) => (
               <div class="flex flex-col-reverse gap-2">

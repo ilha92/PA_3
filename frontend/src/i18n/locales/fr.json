@@ -260,7 +260,9 @@
       "games": "Jeux",
       "finished": "Terminés",
       "ratings": "Notes",
-      "reviews": "Avis"
+      "reviews": "Avis",
+      "followers": "Abonnés",
+      "following": "Abonnements"
     },
     "bioLabel": "Ta description",
     "bioEmpty": "Pas encore de description. Présente-toi en quelques mots.",
@@ -282,7 +284,10 @@
     "activityTitle": "Activité récente",
     "activityEmpty": "Aucune note ni aucun avis pour le moment.",
     "score": "Noté {score} sur 5",
-    "gamesTitle": "Jeux"
+    "gamesTitle": "Jeux",
+    "follow": "Suivre",
+    "following": "Abonné",
+    "followError": "Impossible de mettre à jour l’abonnement. Réessaie."
   },
   "reviews": {
     "title": "Avis des joueurs",

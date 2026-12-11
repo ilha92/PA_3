@@ -33,7 +33,7 @@ class PublicProfileTest extends TestCase
             ->assertJsonPath('data.bio', 'Je joue aux RPG.')
             ->assertJsonPath('data.avatarUrl', "/api/users/{$user->id}/avatar?v={$user->updated_at->timestamp}")
             ->assertJsonPath('data.bannerUrl', "/api/users/{$user->id}/banner?v={$user->updated_at->timestamp}")
-            ->assertJsonPath('data.stats', ['games' => 1, 'finished' => 1, 'ratings' => 1, 'reviews' => 1])
+            ->assertJsonPath('data.stats', ['games' => 1, 'finished' => 1, 'ratings' => 1, 'reviews' => 1, 'followers' => 0, 'following' => 0])
             ->assertJsonPath('data.favorites.*.slug', ['hades', 'celeste'])
             ->assertJsonCount(2, 'data.activity')
             ->assertJsonMissingPath('data.email')
