@@ -3,6 +3,7 @@ import { render } from 'solid-js/web'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import fr from '../i18n/locales/fr.json'
+import { clearAllGamesCache } from '../services/games'
 
 let dispose: (() => void) | undefined
 
@@ -10,48 +11,40 @@ afterEach(() => {
   dispose?.()
   vi.unstubAllGlobals()
   localStorage.clear()
+  clearAllGamesCache()
 })
 
-function pageResponse(page: number, total = 45) {
-  const last = Math.max(1, Math.ceil(total / 20))
-  const data =
-    total && page <= last
-      ? [
-          {
-            id: String(page),
-            slug: `game-${page}`,
-            title: `Jeu ${page}`,
-            releaseYear: 2020,
-            developer: 'Replay',
-            genres: [],
-            coverUrl: '/covers/placeholder.svg',
-            backgroundUrl: null,
-            rating: null,
-            communityRating: 4.5,
-            communityRatingCount: 2,
-            summary: null,
-          },
-        ]
-      : []
-  return Response.json({ data, meta: { current_page: page, last_page: last, total } })
+// Le catalogue complet renvoyé par /api/games/all, volontairement dans le désordre.
+function catalogueResponse(total = 45) {
+  const data = Array.from({ length: total }, (_, index) => {
+    const number = String(total - index).padStart(2, '0')
+    return {
+      id: number,
+      slug: `game-${number}`,
+      title: `Jeu ${number}`,
+      releaseYear: 2000 + ((total - index) % 20),
+      developer: 'Replay',
+      coverUrl: '/covers/placeholder.svg',
+      rating: null,
+      // Seul le jeu 07 a la meilleure note, et un jeu sur cinq n'a pas de note des joueurs.
+      communityRating: number === '07' ? 5 : index % 5 === 0 ? null : 3,
+      communityRatingCount: 2,
+    }
+  })
+  return Response.json({ data })
 }
 
-function mount(
-  path: string,
-  respond: (page: number, signal?: AbortSignal) => Response | Promise<Response> = (page) =>
-    pageResponse(page),
-) {
+function mount(path: string, respond: () => Response | Promise<Response> = catalogueResponse) {
   history.replaceState(null, '', path)
   vi.stubGlobal('scrollTo', vi.fn())
-  const fetchApi = vi.fn(async (input: string, options?: RequestInit) => {
+  const fetchApi = vi.fn(async (input: string) => {
     const url = new URL(input)
-    if (url.pathname === '/api/games') {
-      return respond(Number(url.searchParams.get('page')), options?.signal ?? undefined)
-    }
+    if (url.pathname === '/api/games/all') return respond()
     return new Response(null, { status: 401 })
   })
   vi.stubGlobal('fetch', fetchApi)
   dispose = render(() => <App />, document.body)
+  return fetchApi
 }
 
 function button(label: string) {
@@ -62,57 +55,76 @@ function button(label: string) {
   return control
 }
 
-async function expectPage(page: number) {
-  await vi.waitFor(() => {
-    expect(document.querySelector(`main li a[href="/games/game-${page}"]`)?.textContent).toContain(
-      `Jeu ${page}`,
-    )
-  })
+// Les titres des cartes affichées, dans l'ordre.
+const shownTitles = () =>
+  Array.from(document.querySelectorAll('main li h3')).map((title) => title.textContent)
+
+async function expectFirstGame(title: string) {
+  await vi.waitFor(() => expect(shownTitles()[0]).toBe(title))
+}
+
+// Choisit une option dans un menu déroulant, repéré par son libellé.
+function choose(label: string, value: string) {
+  const select = Array.from(document.querySelectorAll('main label'))
+    .find((element) => element.textContent?.includes(label))
+    ?.querySelector('select')
+  if (!select) throw new Error(`Menu introuvable - ${label}`)
+  select.value = value
+  select.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 test('loads a direct link and supports previous, next, page selection and browser history', async () => {
-  mount('/games?page=2')
-  await expectPage(2)
+  const fetchApi = mount('/games?page=2')
+  // Tri par titre de A à Z par défaut : la page 2 commence au 21e jeu.
+  await expectFirstGame('Jeu 21')
+  expect(shownTitles()).toHaveLength(20)
   expect(document.querySelector('main nav [role="status"]')?.textContent).toContain('Page 2 sur 3')
   const communityRating = document.querySelector(
-    `main a[href="/games/game-2"] [title="${fr.discovery.communityRatingLabel}"]`,
+    `main a[href="/games/game-22"] [title="${fr.discovery.communityRatingLabel}"]`,
   )
-  expect(communityRating?.textContent).toContain('4,5')
+  expect(communityRating?.textContent).toContain('3,0')
   expect(communityRating?.textContent).toContain('(2)')
 
   button(fr.catalog.previous).click()
-  await expectPage(1)
+  await expectFirstGame('Jeu 01')
   expect(location.search).toBe('?page=1')
   expect(button(fr.catalog.previous).disabled).toBe(true)
   button(fr.catalog.next).click()
-  await expectPage(2)
+  await expectFirstGame('Jeu 21')
 
   const input = document.querySelector<HTMLInputElement>('input[name="page"]')!
   input.value = '3'
   button(fr.catalog.goToPage).click()
-  await expectPage(3)
+  await expectFirstGame('Jeu 41')
+  expect(shownTitles()).toHaveLength(5)
   expect(location.search).toBe('?page=3')
   expect(button(fr.catalog.next).disabled).toBe(true)
 
   history.back()
-  await expectPage(2)
+  await expectFirstGame('Jeu 21')
   expect(location.search).toBe('?page=2')
   history.forward()
-  await expectPage(3)
+  await expectFirstGame('Jeu 41')
+
+  // Changer de page ne retélécharge pas le catalogue (on ne compte pas l'appel à /api/user).
+  const catalogueCalls = fetchApi.mock.calls.filter(
+    ([input]) => new URL(input).pathname === '/api/games/all',
+  )
+  expect(catalogueCalls).toHaveLength(1)
 })
 
 test.each([
-  ['/games?page=oops', 1],
-  ['/games?page=0', 1],
-  ['/games?page=99', 3],
-])('normalizes %s to page %i', async (path, expected) => {
+  ['/games?page=oops', 1, 'Jeu 01'],
+  ['/games?page=0', 1, 'Jeu 01'],
+  ['/games?page=99', 3, 'Jeu 41'],
+])('normalizes %s to page %i', async (path, expected, firstGame) => {
   mount(path)
-  await expectPage(expected)
-  expect(location.search).toBe(`?page=${expected}`)
+  await expectFirstGame(firstGame)
+  await vi.waitFor(() => expect(location.search).toBe(`?page=${expected}`))
 })
 
 test('shows an empty catalogue after normalizing a deep link', async () => {
-  mount('/games?page=3', (page) => pageResponse(page, 0))
+  mount('/games?page=3', () => catalogueResponse(0))
   await vi.waitFor(() =>
     expect(document.querySelector('main')?.textContent).toContain(fr.catalog.empty),
   )
@@ -120,13 +132,13 @@ test('shows an empty catalogue after normalizing a deep link', async () => {
   expect(document.querySelector('main nav')).toBeNull()
 })
 
-test('announces loading and retries the same page after an API error', async () => {
+test('announces loading and retries after an API error', async () => {
   let resolve!: (response: Response) => void
   const response = new Promise<Response>((done) => {
     resolve = done
   })
   const respond = vi
-    .fn((): Response | Promise<Response> => pageResponse(2))
+    .fn((): Response | Promise<Response> => catalogueResponse())
     .mockReturnValueOnce(response)
   mount('/games?page=2', respond)
   expect(document.querySelector('main [role="status"]')?.textContent).toContain(fr.catalog.loading)
@@ -137,27 +149,47 @@ test('announces loading and retries the same page after an API error', async () 
     ),
   )
   button(fr.catalog.retry).click()
-  await expectPage(2)
+  await expectFirstGame('Jeu 21')
   expect(respond.mock.calls).toHaveLength(2)
   expect(location.search).toBe('?page=2')
 })
 
-test('aborts a superseded request and ignores its late response', async () => {
-  let complete!: (response: Response) => void
-  let firstSignal: AbortSignal | undefined
-  mount('/games?page=1', (page, signal) => {
-    if (page !== 1) return pageResponse(page)
-    firstSignal = signal
-    return new Promise((resolve) => {
-      complete = resolve
-    })
-  })
-  history.pushState(null, '', '/games?page=3')
-  window.dispatchEvent(new PopStateEvent('popstate'))
-  await expectPage(3)
-  expect(firstSignal?.aborted).toBe(true)
-  complete(pageResponse(1))
-  await new Promise((resolve) => setTimeout(resolve, 0))
-  expect(document.querySelector('main li a[href="/games/game-1"]')).toBeNull()
-  await expectPage(3)
+test('sorts the whole catalogue by player rating and shows the time and comparisons', async () => {
+  mount('/games?page=2')
+  await expectFirstGame('Jeu 21')
+
+  choose(fr.catalog.sortBy, 'rating')
+
+  // Meilleure note d'abord (le choix de la note passe en décroissant), retour à la page 1.
+  await expectFirstGame('Jeu 07')
+  expect(location.search).toBe('?page=1')
+  expect(document.querySelector<HTMLSelectElement>('main select')?.value).toBe('rating')
+  const stats = document.querySelector('main [aria-live="polite"]')?.textContent ?? ''
+  expect(stats).toContain(fr.discovery.mergeSort)
+  expect(stats).toContain('45 jeux triés')
+  expect(stats).toContain('comparaisons')
+
+  // Les jeux sans note des joueurs sont à la fin : la dernière page n'a que des jeux sans note.
+  button(fr.catalog.next).click()
+  await vi.waitFor(() => expect(location.search).toBe('?page=2'))
+  button(fr.catalog.next).click()
+  await vi.waitFor(() => expect(location.search).toBe('?page=3'))
+  const lastCards = Array.from(document.querySelectorAll('main li'))
+  expect(lastCards.some((card) => card.textContent?.includes(fr.discovery.noRating))).toBe(true)
+})
+
+test('sorts by title from Z to A with the chosen algorithm', async () => {
+  mount('/games')
+  await expectFirstGame('Jeu 01')
+
+  choose(fr.catalog.sortOrder, 'desc')
+  await expectFirstGame('Jeu 45')
+
+  choose(fr.discovery.sortAlgorithm, 'insertion')
+  await vi.waitFor(() =>
+    expect(document.querySelector('main [aria-live="polite"]')?.textContent).toContain(
+      fr.discovery.insertionSort,
+    ),
+  )
+  expect(shownTitles()[0]).toBe('Jeu 45')
 })
