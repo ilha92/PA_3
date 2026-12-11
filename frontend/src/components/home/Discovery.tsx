@@ -4,6 +4,7 @@ import {
   createMemo,
   createResource,
   createSignal,
+  createUniqueId,
   For,
   onCleanup,
   Show,
@@ -21,6 +22,7 @@ import type { Game } from '../../types/game'
 import { GameCard } from '../ui/GameCard'
 import { GameCover } from '../ui/GameCover'
 import { SearchField } from '../ui/SearchField'
+import { UserResultCard } from './UserResultCard'
 
 type DiscoveryProps = {
   games: Game[]
@@ -31,6 +33,8 @@ type UserSearchState =
 
 export function Discovery(props: DiscoveryProps) {
   const { locale, t } = useI18n()
+  const gamesHeading = createUniqueId()
+  const usersHeading = createUniqueId()
   const [query, setQuery] = createSignal('')
   const searchQuery = createMemo(() => query().trim())
   const [userSearch, setUserSearch] = createSignal<UserSearchState>({ status: 'idle' })
@@ -55,6 +59,12 @@ export function Discovery(props: DiscoveryProps) {
   const showResults = () => searchQuery() !== '' || selectedGenres().length > 0 || sortSelected()
   const featured = () => (showResults() ? undefined : props.games[0])
   const rest = () => (showResults() ? results() : props.games.slice(1, 6))
+  const noMatches = () =>
+    !!searchQuery() &&
+    !isSearching() &&
+    !searchFailed() &&
+    results().length === 0 &&
+    userResults()?.users.length === 0
   const genres = () =>
     [...(allGenres() ?? [])].sort((firstGenre, secondGenre) =>
       firstGenre.localeCompare(secondGenre, locale(), { sensitivity: 'base' }),
@@ -284,35 +294,6 @@ export function Discovery(props: DiscoveryProps) {
         </fieldset>
       </Show>
 
-      <Show when={showResults()}>
-        <Show when={isSearching()}>
-          <p class="text-mist/60 mt-3 text-sm" role="status" aria-live="polite">
-            {t('discovery.searching')}
-          </p>
-        </Show>
-        <Show when={!isSearching() && !searchFailed()}>
-          <p class="text-mist/60 mt-3 text-sm" role="status" aria-live="polite">
-            {t('discovery.resultCount', { count: total() })}
-          </p>
-        </Show>
-        <Show when={!isSearching() && results().length > 1}>
-          <p class="text-mist/60 mt-1 text-sm" aria-live="polite">
-            {t('discovery.sortDuration', {
-              duration: sortingTime().toFixed(3),
-              count: results().length,
-            })}
-          </p>
-        </Show>
-      </Show>
-
-      <Show when={userResults()}>
-        {(page) => (
-          <p class="text-mist/60 mt-3 text-sm" role="status">
-            {t('discovery.userResultCount', { count: page().total })}
-          </p>
-        )}
-      </Show>
-
       <Show when={featured()}>
         {(game) => (
           <article
@@ -351,38 +332,126 @@ export function Discovery(props: DiscoveryProps) {
         )}
       </Show>
 
-      <ul class="shelf mt-16 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-5 md:gap-x-8">
-        <For each={rest()}>
-          {(game, index) => (
-            <li>
-              <GameCard game={game} index={index() + (showResults() ? 1 : 2)} />
-            </li>
-          )}
-        </For>
-      </ul>
+      <Show when={noMatches()}>
+        <p class="text-mist mt-8" role="status">
+          {t('discovery.noMatches')}
+        </p>
+      </Show>
 
-      <Show when={showResults() && !searchFailed() && page() < lastPage()}>
-        <div class="mt-12 text-center">
-          <button
-            type="button"
-            disabled={isSearching()}
-            onClick={() => setPage(page() + 1)}
-            class="border-edge text-mist hover:border-aqua rounded-md border px-5 py-2.5 text-sm transition disabled:opacity-50"
+      <section aria-labelledby={searchQuery() ? gamesHeading : undefined}>
+        <Show when={searchQuery()}>
+          <h3 id={gamesHeading} class="font-display mt-10 text-xl font-semibold">
+            {t('discovery.gamesHeading')}
+          </h3>
+        </Show>
+        <Show when={showResults()}>
+          <Show when={isSearching()}>
+            <p class="text-mist mt-3 text-sm" role="status">
+              {t('discovery.gamesLoading')}
+            </p>
+          </Show>
+          <Show when={!isSearching() && !searchFailed() && results().length > 0}>
+            <p class="text-mist mt-3 text-sm" role="status">
+              {t('discovery.resultCount', { count: total() })}
+            </p>
+          </Show>
+          <Show when={!isSearching() && results().length > 1}>
+            <p class="text-mist/60 mt-1 text-sm" aria-live="polite">
+              {t('discovery.sortDuration', {
+                duration: sortingTime().toFixed(3),
+                count: results().length,
+              })}
+            </p>
+          </Show>
+        </Show>
+        <Show when={rest().length > 0}>
+          <ul
+            class="shelf grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-5 md:gap-x-8"
+            classList={{ 'mt-6': !!searchQuery(), 'mt-16': !searchQuery() }}
           >
-            {isSearching() ? t('discovery.searching') : t('discovery.loadMore')}
-          </button>
-        </div>
-      </Show>
+            <For each={rest()}>
+              {(game, index) => (
+                <li>
+                  <GameCard game={game} index={index() + (showResults() ? 1 : 2)} />
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
 
-      <Show when={showResults() && !isSearching() && !searchFailed() && results().length === 0}>
-        <p class="text-mist mt-12 text-center" role="status">
-          {t('discovery.noResults')}
-        </p>
-      </Show>
-      <Show when={showResults() && searchFailed()}>
-        <p class="text-mist mt-12 text-center" role="alert">
-          {t('discovery.searchError')}
-        </p>
+        <Show when={showResults() && !searchFailed() && page() < lastPage()}>
+          <div class="mt-12 text-center">
+            <button
+              type="button"
+              disabled={isSearching()}
+              onClick={() => setPage(page() + 1)}
+              class="border-edge text-mist hover:border-aqua rounded-md border px-5 py-2.5 text-sm transition disabled:opacity-50"
+            >
+              {isSearching() ? t('discovery.searching') : t('discovery.loadMore')}
+            </button>
+          </div>
+        </Show>
+
+        <Show
+          when={
+            showResults() &&
+            !isSearching() &&
+            !searchFailed() &&
+            results().length === 0 &&
+            !noMatches()
+          }
+        >
+          <p class="text-mist mt-3 text-sm" role="status">
+            {t('discovery.noResults')}
+          </p>
+        </Show>
+        <Show when={showResults() && searchFailed()}>
+          <p class="text-sun mt-3 text-sm" role="alert">
+            {t('discovery.gamesError')}
+          </p>
+        </Show>
+      </section>
+
+      <Show when={searchQuery()}>
+        <section class="mt-10" aria-labelledby={usersHeading}>
+          <h3 id={usersHeading} class="font-display text-xl font-semibold">
+            {t('discovery.usersHeading')}
+          </h3>
+          <Show when={userSearch().status === 'loading'}>
+            <p class="text-mist mt-3 text-sm" role="status">
+              {t('discovery.usersLoading')}
+            </p>
+          </Show>
+          <Show when={userSearch().status === 'error'}>
+            <p class="text-sun mt-3 text-sm" role="alert">
+              {t('discovery.usersError')}
+            </p>
+          </Show>
+          <Show when={userResults()}>
+            {(result) => (
+              <Show
+                when={result().users.length > 0}
+                fallback={
+                  <Show when={!noMatches()}>
+                    <p class="text-mist mt-3 text-sm" role="status">
+                      {t('discovery.noUsers')}
+                    </p>
+                  </Show>
+                }
+              >
+                <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <For each={result().users}>
+                    {(user) => (
+                      <li class="min-w-0">
+                        <UserResultCard user={user} />
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </Show>
+            )}
+          </Show>
+        </section>
       </Show>
     </section>
   )
