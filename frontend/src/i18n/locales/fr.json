@@ -57,7 +57,7 @@
     "mergeSort": "Tri fusion",
     "resultCount": "{count} résultat(s)",
     "loadMore": "Voir plus de jeux",
-    "sortDuration": "Temps de tri : {duration} ms",
+    "sortDuration": "Temps de tri : {duration} ms pour {count} jeux (moyenne sur plusieurs tris)",
     "noResults": "Aucun jeu trouvé. Essaie une autre recherche.",
     "searching": "Recherche en cours...",
     "searchError": "La recherche est momentanément indisponible. Réessaie plus tard."
