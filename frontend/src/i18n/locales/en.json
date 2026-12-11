@@ -159,7 +159,16 @@
     "requestError": "The catalogue could not be loaded. Please try again in a moment.",
     "retry": "Try again",
     "loading": "Loading game catalogue...",
-    "error": "Unable to load games. Check that the backend server is running."
+    "error": "Unable to load games. Check that the backend server is running.",
+    "sortBy": "Sort by",
+    "sortTitle": "Title",
+    "sortRating": "Player rating",
+    "sortYear": "Release year",
+    "sortOrder": "Order",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "sorting": "Sorting...",
+    "sortStats": "{algorithm}: {count} games sorted in {duration} ms · {comparisons} comparisons"
   },
   "rating": {
     "title": "Your rating for this game",

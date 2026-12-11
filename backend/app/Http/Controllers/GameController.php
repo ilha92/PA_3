@@ -27,6 +27,34 @@ class GameController extends Controller
         return GameResource::collection($games);
     }
 
+    // Tout le catalogue en une fois, en version légère : c'est le navigateur qui le trie avec les algorithmes du cours.
+    public function all(): JsonResponse
+    {
+        // Pas de orderBy : les jeux arrivent en vrac, le tri se fait côté frontend.
+        $games = Game::query()
+            ->select(['id', 'slug', 'title', 'release_year', 'developer', 'cover_url', 'rating'])
+            ->withAvg('ratings', 'score')
+            ->withCount('ratings')
+            ->get();
+
+        // Seulement les champs affichés sur une carte de jeu (pas de résumé ni de grand visuel).
+        $data = $games->map(fn (Game $game) => [
+            'id' => (string) $game->id,
+            'slug' => $game->slug,
+            'title' => $game->title,
+            'releaseYear' => $game->release_year,
+            'developer' => $game->developer,
+            'coverUrl' => $game->cover_url,
+            'rating' => $game->rating,
+            'communityRating' => $game->ratings_avg_score === null
+                ? null
+                : round((float) $game->ratings_avg_score, 1),
+            'communityRatingCount' => (int) $game->ratings_count,
+        ]);
+
+        return response()->json(['data' => $data]);
+    }
+
     public function genres(): JsonResponse
     {
         $genres = Game::query()->pluck('genres')->flatten()->unique()->sort()->values();

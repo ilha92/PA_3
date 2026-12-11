@@ -159,7 +159,16 @@
     "requestError": "Le catalogue n’a pas pu être chargé. Réessaie dans un instant.",
     "retry": "Réessayer",
     "loading": "Chargement du catalogue...",
-    "error": "Impossible de charger les jeux. Vérifie que le serveur backend est démarré."
+    "error": "Impossible de charger les jeux. Vérifie que le serveur backend est démarré.",
+    "sortBy": "Trier par",
+    "sortTitle": "Titre",
+    "sortRating": "Note des joueurs",
+    "sortYear": "Année de sortie",
+    "sortOrder": "Ordre",
+    "ascending": "Croissant",
+    "descending": "Décroissant",
+    "sorting": "Tri en cours...",
+    "sortStats": "{algorithm} : {count} jeux triés en {duration} ms · {comparisons} comparaisons"
   },
   "rating": {
     "title": "Ta note pour ce jeu",
