@@ -1,6 +1,11 @@
 import { createEffect, createResource, createSignal, For, onCleanup, Show } from 'solid-js'
 import { useI18n } from '../../i18n'
-import { getGamePage, getGenres, searchGamesFromApi, sortGames } from '../../services/games'
+import {
+  getGamePage,
+  getGenres,
+  searchGamesFromApi,
+  sortGamesWithTiming,
+} from '../../services/games'
 import type { SortAlgorithm } from '../../algorithms/sorting'
 import type { Game } from '../../types/game'
 import { GameCard } from '../ui/GameCard'
@@ -85,11 +90,10 @@ export function Discovery(props: DiscoveryProps) {
   })
 
   createEffect(() => {
-    const games = loaded()
-    const startTime = performance.now()
-    const sortedGames = sortGames(games, algorithm(), locale())
-    setSortingTime(performance.now() - startTime)
-    setResults(sortedGames)
+    // Le temps affiché est une moyenne sur plusieurs tris (voir sortGamesWithTiming).
+    const sorted = sortGamesWithTiming(loaded(), algorithm(), locale())
+    setSortingTime(sorted.duration)
+    setResults(sorted.games)
   })
 
   return (
@@ -245,9 +249,14 @@ export function Discovery(props: DiscoveryProps) {
             {t('discovery.resultCount', { count: total() })}
           </p>
         </Show>
-        <p class="text-mist/60 mt-1 text-sm" aria-live="polite">
-          {t('discovery.sortDuration', { duration: sortingTime().toFixed(3) })}
-        </p>
+        <Show when={!isSearching() && results().length > 1}>
+          <p class="text-mist/60 mt-1 text-sm" aria-live="polite">
+            {t('discovery.sortDuration', {
+              duration: sortingTime().toFixed(3),
+              count: results().length,
+            })}
+          </p>
+        </Show>
       </Show>
 
       <Show when={featured()}>

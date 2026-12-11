@@ -57,7 +57,7 @@
     "mergeSort": "Merge sort",
     "resultCount": "{count} result(s)",
     "loadMore": "Show more games",
-    "sortDuration": "Sort time: {duration} ms",
+    "sortDuration": "Sort time: {duration} ms for {count} games (average over several sorts)",
     "noResults": "No games found. Try another search.",
     "searching": "Searching...",
     "searchError": "Search is temporarily unavailable. Please try again later."
