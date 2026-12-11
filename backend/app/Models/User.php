@@ -19,6 +19,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    public function profileImageUrl(string $type): ?string
+    {
+        return $this->{"{$type}_path"} ? "/api/users/{$this->id}/{$type}?v={$this->updated_at->timestamp}" : null;
+    }
+
     public function gameRatings(): HasMany
     {
         return $this->hasMany(GameRating::class);

@@ -21,16 +21,33 @@ export type Profile = {
   activity: ActivityEntry[]
 }
 
-async function readProfile(response: Response): Promise<Profile> {
-  if (!response.ok) throw new Error('Impossible de charger le profil')
+export type PublicProfile = Pick<Profile, 'name' | 'bio' | 'avatarUrl' | 'bannerUrl'> & {
+  id: string
+}
 
-  const profile = (await response.json()) as Profile
-  // L'API renvoie des adresses relatives au serveur Laravel.
+function resolveProfileImages<T extends Pick<Profile, 'bannerUrl' | 'avatarUrl'>>(profile: T): T {
   return {
     ...profile,
     bannerUrl: profile.bannerUrl && `${apiOrigin}${profile.bannerUrl}`,
     avatarUrl: profile.avatarUrl && `${apiOrigin}${profile.avatarUrl}`,
   }
+}
+
+async function readProfile(response: Response): Promise<Profile> {
+  if (!response.ok) throw new Error('Impossible de charger le profil')
+
+  return resolveProfileImages((await response.json()) as Profile)
+}
+
+export async function getPublicProfile(id: string): Promise<PublicProfile | null> {
+  const response = await fetch(`${apiUrl}/users/${encodeURIComponent(id)}`, {
+    headers: { Accept: 'application/json' },
+  })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Impossible de charger le profil public')
+
+  const { data } = (await response.json()) as { data: PublicProfile }
+  return resolveProfileImages(data)
 }
 
 export type ProfileImage = 'banner' | 'avatar'

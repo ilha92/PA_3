@@ -215,6 +215,14 @@
     "loading": "Chargement de ta bibliothèque...",
     "error": "Impossible de charger ta bibliothèque."
   },
+  "publicProfile": {
+    "title": "Profil public — Replay",
+    "namedTitle": "{name} — Replay",
+    "loading": "Chargement du profil…",
+    "error": "Impossible de charger le profil.",
+    "notFound": "Ce profil est introuvable.",
+    "retry": "Réessayer"
+  },
   "profile": {
     "meta": "Mon profil — Replay",
     "memberSince": "Membre depuis {date}",

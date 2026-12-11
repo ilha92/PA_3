@@ -12,9 +12,7 @@ class UserSearchResource extends JsonResource
         return [
             'id' => (string) $this->id,
             'name' => $this->name,
-            'avatarUrl' => $this->avatar_path
-                ? "/api/users/{$this->id}/avatar?v={$this->updated_at->timestamp}"
-                : null,
+            'avatarUrl' => $this->resource->profileImageUrl('avatar'),
         ];
     }
 }

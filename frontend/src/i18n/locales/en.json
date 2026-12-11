@@ -215,6 +215,14 @@
     "loading": "Loading your library...",
     "error": "Unable to load your library."
   },
+  "publicProfile": {
+    "title": "Public profile — Replay",
+    "namedTitle": "{name} — Replay",
+    "loading": "Loading profile…",
+    "error": "Unable to load the profile.",
+    "notFound": "This profile could not be found.",
+    "retry": "Try again"
+  },
   "profile": {
     "meta": "My profile — Replay",
     "memberSince": "Member since {date}",
