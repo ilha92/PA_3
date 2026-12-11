@@ -13,6 +13,7 @@ import type { SortAlgorithm } from '../algorithms/sorting'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { GameCard } from '../components/ui/GameCard'
+import { SearchField } from '../components/ui/SearchField'
 import { BRAND } from '../data/brand'
 import { useI18n } from '../i18n'
 import { getAllGames, sortGamesWithTiming, type TimedSort } from '../services/games'
@@ -29,6 +30,8 @@ const PAGE_SIZE = 20
 export function GameCatalog() {
   const { locale, t } = useI18n()
   const [params, setParams] = useSearchParams()
+  const searchText = () => (typeof params.q === 'string' ? params.q : '')
+  const searchQuery = createMemo(() => searchText().trim().toLocaleLowerCase(locale()))
   const pageNumber = createMemo(() => {
     const raw = params.page
     const page = typeof raw === 'string' && /^[1-9]\d*$/.test(raw) ? Number(raw) : 1
@@ -47,7 +50,7 @@ export function GameCatalog() {
   const [sorted, setSorted] = createSignal<TimedSort>()
   const [sorting, setSorting] = createSignal(false)
 
-  // Trie le catalogue à chaque changement de critère, d'ordre ou d'algorithme (pas quand on change de page).
+  // La recherche et le tri s'appliquent au catalogue complet avant le découpage en pages.
   createEffect(() => {
     // On attend que le catalogue soit chargé (lire une ressource en erreur relancerait l'erreur).
     if (allGames.state !== 'ready') return
@@ -57,12 +60,22 @@ export function GameCatalog() {
     const currentOrder = order()
     const currentAlgorithm = algorithm()
     const currentLocale = locale()
+    const query = searchQuery()
 
     setSorting(true)
     // Petit délai pour que « Tri en cours… » s'affiche avant que le tri ne bloque la page.
     const timer = setTimeout(() => {
+      const matches = query
+        ? games.filter((game) => game.title.toLocaleLowerCase(currentLocale).includes(query))
+        : games
       setSorted(
-        sortGamesWithTiming(games, currentAlgorithm, currentLocale, currentCriterion, currentOrder),
+        sortGamesWithTiming(
+          matches,
+          currentAlgorithm,
+          currentLocale,
+          currentCriterion,
+          currentOrder,
+        ),
       )
       setSorting(false)
     }, 30)
@@ -78,7 +91,7 @@ export function GameCatalog() {
 
   // Corrige les adresses invalides (?page=oops, ?page=99…) une fois le catalogue trié.
   createEffect(() => {
-    if (!sorted()) return
+    if (sorting() || !sorted()) return
     const page = pageNumber()
     if (page > lastPage()) {
       setParams({ page: lastPage() }, { replace: true, scroll: false })
@@ -86,6 +99,11 @@ export function GameCatalog() {
       setParams({ page }, { replace: true, scroll: false })
     }
   })
+
+  function changeSearch(value: string) {
+    if (value === searchText()) return
+    setParams({ q: value || null, page: 1 }, { replace: true, scroll: false })
+  }
 
   function goToPage(page: number) {
     if (!Number.isSafeInteger(page) || page < 1 || page > lastPage() || page === pageNumber())
@@ -128,6 +146,16 @@ export function GameCatalog() {
         <h1 ref={heading} tabindex="-1" class="font-display text-heading font-semibold">
           {t('catalog.title')}
         </h1>
+
+        <div class="mt-8 max-w-xl">
+          <SearchField
+            label={t('discovery.searchLabel')}
+            placeholder={t('discovery.searchPlaceholder')}
+            inputClass={selectClass}
+            value={searchText()}
+            onInput={changeSearch}
+          />
+        </div>
 
         <Show
           when={!allGames.error}
@@ -210,7 +238,14 @@ export function GameCatalog() {
               </p>
             }
           >
-            <Show when={total() > 0} fallback={<p class="text-mist mt-8">{t('catalog.empty')}</p>}>
+            <Show
+              when={total() > 0}
+              fallback={
+                <p class="text-mist mt-8" role="status">
+                  {t(searchQuery() ? 'discovery.noResults' : 'catalog.empty')}
+                </p>
+              }
+            >
               <p class="text-mist/70 mt-4 text-sm" aria-live="polite">
                 {t('catalog.sortStats', {
                   algorithm: algorithmName(),

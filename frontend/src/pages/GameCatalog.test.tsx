@@ -63,6 +63,18 @@ async function expectFirstGame(title: string) {
   await vi.waitFor(() => expect(shownTitles()[0]).toBe(title))
 }
 
+function searchField() {
+  const field = document.querySelector<HTMLInputElement>('main input[type="search"]')
+  if (!field) throw new Error('Champ de recherche introuvable')
+  return field
+}
+
+function search(value: string) {
+  const field = searchField()
+  field.value = value
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 // Choisit une option dans un menu déroulant, repéré par son libellé.
 function choose(label: string, value: string) {
   const select = Array.from(document.querySelectorAll('main label'))
@@ -192,4 +204,65 @@ test('sorts by title from Z to A with the chosen algorithm', async () => {
     ),
   )
   expect(shownTitles()[0]).toBe('Jeu 45')
+})
+
+test('filters titles case-insensitively and resets the current page without adding history', async () => {
+  const fetchApi = mount('/games?page=2')
+  await expectFirstGame('Jeu 21')
+  const historyLength = history.length
+
+  search(' jEU 0 ')
+  await expectFirstGame('Jeu 01')
+  expect(shownTitles()).toHaveLength(9)
+  expect(new URLSearchParams(location.search).get('q')).toBe(' jEU 0 ')
+  expect(new URLSearchParams(location.search).get('page')).toBe('1')
+  expect(history.length).toBe(historyLength)
+  expect(document.querySelector('main a[href="/games/game-01"]')).not.toBeNull()
+
+  search('introuvable')
+  await vi.waitFor(() =>
+    expect(document.querySelector('main [role="status"]')?.textContent).toContain(
+      fr.discovery.noResults,
+    ),
+  )
+  expect(shownTitles()).toHaveLength(0)
+
+  search('')
+  await expectFirstGame('Jeu 01')
+  expect(shownTitles()).toHaveLength(20)
+  expect(new URLSearchParams(location.search).has('q')).toBe(false)
+  expect(
+    fetchApi.mock.calls.filter(([url]) => new URL(url).pathname.startsWith('/api/games')),
+  ).toHaveLength(1)
+})
+
+test('restores a search and page from the URL and follows browser history', async () => {
+  mount('/games?q=JEU&page=2')
+  await expectFirstGame('Jeu 21')
+  expect(searchField().value).toBe('JEU')
+
+  button(fr.catalog.next).click()
+  await expectFirstGame('Jeu 41')
+  expect(location.search).toBe('?q=JEU&page=3')
+  expect(button(fr.catalog.next).disabled).toBe(true)
+
+  search('jeu 0')
+  await expectFirstGame('Jeu 01')
+  history.back()
+  await expectFirstGame('Jeu 21')
+  expect(searchField().value).toBe('JEU')
+  expect(location.search).toBe('?q=JEU&page=2')
+
+  history.forward()
+  await expectFirstGame('Jeu 01')
+  expect(searchField().value).toBe('jeu 0')
+})
+
+test('sorts the filtered results by community rating', async () => {
+  mount('/games?q=jeu+0')
+  await expectFirstGame('Jeu 01')
+  choose(fr.catalog.sortBy, 'rating')
+  await expectFirstGame('Jeu 07')
+  expect(shownTitles()).toHaveLength(9)
+  expect(new URLSearchParams(location.search).get('q')).toBe('jeu 0')
 })
