@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
 Route::get('/games/search', GameSearchController::class);
 Route::get('/games', [GameController::class, 'index']);
+// Avant /games/{slug} : sinon « all » serait pris pour le nom d'un jeu.
+Route::get('/games/all', [GameController::class, 'all']);
 Route::get('/genres', [GameController::class, 'genres']);
 Route::get('/games/{slug}', [GameController::class, 'show']);
 Route::get('/games/{slug}/reviews', [GameTrackingController::class, 'reviews']);
