@@ -1,7 +1,8 @@
-import { createEffect, createResource, createSignal, For, Show } from 'solid-js'
+import { createEffect, createResource, createSignal, For, onCleanup, Show } from 'solid-js'
 import { useI18n } from '../../i18n'
 import { searchGamesFromApi } from '../../services/games'
 import { FALLBACK_COVER, type Game } from '../../types/game'
+import { SearchField } from '../ui/SearchField'
 
 type FavoritePickerProps = {
   open: boolean
@@ -21,6 +22,7 @@ export function FavoritePicker(props: FavoritePickerProps) {
   const games = () => (results.error ? [] : (results() ?? []))
   let dialog!: HTMLDialogElement
   let timer: number | undefined
+  onCleanup(() => clearTimeout(timer))
 
   createEffect(() => {
     if (props.open) dialog.showModal()
@@ -47,19 +49,15 @@ export function FavoritePicker(props: FavoritePickerProps) {
         </button>
       </div>
 
-      <label for="favorite-search" class="sr-only">
-        {t('discovery.searchLabel')}
-      </label>
-      <input
-        id="favorite-search"
-        type="search"
+      <SearchField
+        label={t('discovery.searchLabel')}
+        hideLabel
         autofocus
         placeholder={t('discovery.searchPlaceholder')}
-        class="bg-glass border-edge focus:border-aqua mt-5 w-full rounded-md border px-4 py-2.5 text-sm outline-none"
-        onInput={(event) => {
-          const value = event.currentTarget.value.trim()
+        inputClass="bg-glass border-edge focus:border-aqua mt-5 w-full rounded-md border px-4 py-2.5 text-sm outline-none"
+        onInput={(value) => {
           clearTimeout(timer)
-          timer = window.setTimeout(() => setQuery(value), 250)
+          timer = window.setTimeout(() => setQuery(value.trim()), 250)
         }}
       />
 

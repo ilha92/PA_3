@@ -22,8 +22,8 @@ class ProfileController extends Controller
         return response()->json([
             'name' => $user->name,
             'bio' => $user->bio,
-            'bannerUrl' => $this->imageUrl($user, 'banner'),
-            'avatarUrl' => $this->imageUrl($user, 'avatar'),
+            'bannerUrl' => $user->profileImageUrl('banner'),
+            'avatarUrl' => $user->profileImageUrl('avatar'),
             'memberSince' => $user->created_at->toDateString(),
             'stats' => [
                 'games' => $user->gameTrackings()->count(),
@@ -123,11 +123,6 @@ class ProfileController extends Controller
     }
 
     // L'horodatage change l'adresse à chaque modification, pour contourner le cache du navigateur.
-    private function imageUrl(User $user, string $type): ?string
-    {
-        return $user->{"{$type}_path"} ? "/api/users/{$user->id}/{$type}?v={$user->updated_at->timestamp}" : null;
-    }
-
     // Les 4 derniers jeux notés ou commentés, avec la note et l'avis de chacun.
     private function activity(User $user): array
     {

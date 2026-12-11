@@ -7,6 +7,7 @@ import { GameCatalog } from './pages/GameCatalog'
 import { Home } from './pages/Home'
 import { JeuxDetail } from './pages/jeuxDetail'
 import { Profile } from './pages/Profile'
+import { PublicProfilePage } from './pages/PublicProfile'
 import { VerifyEmail } from './pages/VerifyEmail'
 
 function NotFound() {
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/verify-email" component={VerifyEmail} />
           <Route path="/forgot-password" component={ForgotPassword} />
           <Route path="/profile" component={Profile} />
+          <Route path="/users/:id" component={PublicProfilePage} />
           <Route path="/library" component={() => <Navigate href="/profile" />} />
           <Route path="*" component={NotFound} />
         </Router>
