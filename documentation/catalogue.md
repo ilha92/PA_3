@@ -63,6 +63,7 @@ Le frontend n'appelle jamais IGDB. Il appelle Laravel. La forme ci-dessous ne ch
 | `GET` | `/api/games?page=1` | Catalogue paginé, 20 jeux par page, trié par id. |
 | `GET` | `/api/games?genres[]=Adventure&genres[]=Puzzle` | Jeux qui ont au moins un des genres demandés (paginé aussi). |
 | `GET` | `/api/genres` | Liste triée de tous les genres du catalogue : `{ "data": ["Adventure", ...] }`. |
+| `GET` | `/api/games/all` | **Tout** le catalogue d'un coup, sans pagination ni tri, en version légère (voir « Trier le catalogue »). |
 | `GET` | `/api/games/search?q=kingdom` | Recherche sur le titre. `q` est obligatoire, 100 caractères maximum. |
 | `GET` | `/api/games/{slug}` | Une fiche. 404 si le slug n'existe pas. |
 
@@ -101,6 +102,37 @@ Les routes de notation ne changent pas. Elles identifient le jeu par le **slug**
 
 Il faut être connecté (Sanctum). Voir [authentification.md](authentification.md).
 
+## Trier le catalogue (page `/games`)
+
+La page catalogue trie **tous les jeux** dans le navigateur, avec les algorithmes du cours (`frontend/src/algorithms/sorting.ts`).
+
+**Comment ça marche :**
+
+1. `getAllGames()` télécharge une seule fois `/api/games/all` : tous les jeux, sans résumé, sans grand visuel et sans genres (environ 1,3 Mo pour 5000 jeux, beaucoup moins avec la compression de nginx). Le serveur ne trie pas : les jeux arrivent dans le désordre.
+2. L'utilisateur choisit un **critère** (titre, note des joueurs, année), un **ordre** (croissant, décroissant) et un **algorithme** (insertion, rapide, fusion). Le tri fusion est choisi par défaut, pour que la page s'ouvre vite.
+3. `sortGamesWithTiming()` trie, compte les comparaisons et mesure le temps. Le résultat s'affiche sous les menus : « Tri fusion : 5 000 jeux triés en 9,012 ms · 55 234 comparaisons ».
+4. La page découpe elle-même le résultat en pages de 20 (`?page=` dans l'adresse). Changer de page ne refait pas le tri.
+
+**Règles de comparaison** (`frontend/src/algorithms/compareGames.ts`) :
+
+| Critère | Ordre par défaut | Jeux sans valeur | Égalité |
+| --- | --- | --- | --- |
+| Titre | A → Z | — | — |
+| Note des joueurs (`communityRating`) | meilleure note d'abord | toujours à la fin | le titre départage (A → Z) |
+| Année | plus récent d'abord | toujours à la fin | le titre départage (A → Z) |
+
+**Mesure du temps :** `performance.now()` est arrondi par le navigateur (Firefox : à la milliseconde). Un tri court est donc répété pendant au moins 10 ms, puis on divise par le nombre de tris. Un tri long (10 ms ou plus) est mesuré une seule fois. Le nombre de comparaisons, lui, ne dépend pas de la vitesse de l'ordinateur.
+
+**Ordres de grandeur** (5000 jeux) :
+
+| Algorithme | Comparaisons | Temps |
+| --- | --- | --- |
+| Insertion | environ 6 260 000 | environ 600 ms (la page est figée pendant le tri, « Tri en cours… » s'affiche avant) |
+| Rapide | environ 68 000 | environ 10 ms |
+| Fusion | environ 55 000 | environ 9 ms |
+
+L'insertion fait de l'ordre de n²/4 comparaisons, les deux autres de l'ordre de n × log₂(n). Avec une base locale plus grosse (par exemple 20 000 jeux), l'insertion bloquerait la page une dizaine de secondes.
+
 ## Mur 3D
 
 `frontend/src/data/coverWall.json` ne sert qu'au mur three.js de l'accueil (`CoverWall`). Ce sont les jaquettes locales de démonstration. Le catalogue, la recherche et les fiches n'utilisent pas ce fichier.
@@ -110,7 +142,10 @@ Il faut être connecté (Sanctum). Voir [authentification.md](authentification.m
 - `backend/app/Console/Commands/ImportGames.php` — copie IGDB vers la table `games`
 - `backend/app/Models/Game.php` — modèle
 - `backend/app/Http/Resources/GameResource.php` — forme JSON renvoyée au frontend
-- `backend/app/Http/Controllers/GameController.php` — liste et fiche
+- `backend/app/Http/Controllers/GameController.php` — liste, catalogue complet (`all`) et fiche
 - `backend/app/Http/Controllers/GameSearchController.php` — recherche
-- `frontend/src/services/games.ts` — appels du frontend
+- `frontend/src/services/games.ts` — appels du frontend, tri chronométré (`sortGamesWithTiming`)
+- `frontend/src/algorithms/sorting.ts` — les trois algorithmes de tri du cours
+- `frontend/src/algorithms/compareGames.ts` — les règles de comparaison (titre, note, année)
+- `frontend/src/pages/GameCatalog.tsx` — la page catalogue triée et paginée
 - `frontend/src/types/game.ts` — type TypeScript correspondant à `GameResource`
