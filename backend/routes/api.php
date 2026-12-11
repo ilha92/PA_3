@@ -6,6 +6,7 @@ use App\Http\Controllers\GameSearchController;
 use App\Http\Controllers\GameTrackingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewLikeController;
+use App\Http\Controllers\UserSearchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,7 @@ Route::get('/games', [GameController::class, 'index']);
 Route::get('/genres', [GameController::class, 'genres']);
 Route::get('/games/{slug}', [GameController::class, 'show']);
 Route::get('/games/{slug}/reviews', [GameTrackingController::class, 'reviews']);
+Route::get('/users/search', UserSearchController::class);
 Route::get('/users/{user}/{type}', [ProfileController::class, 'image'])->whereIn('type', ['banner', 'avatar']);
 
 Route::middleware('auth:sanctum')->group(function () {
