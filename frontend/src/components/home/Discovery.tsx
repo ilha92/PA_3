@@ -1,4 +1,13 @@
-import { createEffect, createResource, createSignal, For, onCleanup, Show } from 'solid-js'
+import {
+  batch,
+  createEffect,
+  createMemo,
+  createResource,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+} from 'solid-js'
 import { useI18n } from '../../i18n'
 import {
   getGamePage,
@@ -6,18 +15,29 @@ import {
   searchGamesFromApi,
   sortGamesWithTiming,
 } from '../../services/games'
+import { searchUsersFromApi, type UserSearchPage } from '../../services/users'
 import type { SortAlgorithm } from '../../algorithms/sorting'
 import type { Game } from '../../types/game'
 import { GameCard } from '../ui/GameCard'
 import { GameCover } from '../ui/GameCover'
+import { SearchField } from '../ui/SearchField'
 
 type DiscoveryProps = {
   games: Game[]
 }
 
+type UserSearchState =
+  { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; page: UserSearchPage }
+
 export function Discovery(props: DiscoveryProps) {
   const { locale, t } = useI18n()
   const [query, setQuery] = createSignal('')
+  const searchQuery = createMemo(() => query().trim())
+  const [userSearch, setUserSearch] = createSignal<UserSearchState>({ status: 'idle' })
+  const userResults = () => {
+    const search = userSearch()
+    return search.status === 'ready' ? search.page : undefined
+  }
   const [algorithm, setAlgorithm] = createSignal<SortAlgorithm>('insertion')
   const [selectedGenres, setSelectedGenres] = createSignal<string[]>([])
   const [genreSearch, setGenreSearch] = createSignal('')
@@ -32,7 +52,7 @@ export function Discovery(props: DiscoveryProps) {
   const [isSearching, setIsSearching] = createSignal(false)
   const [searchFailed, setSearchFailed] = createSignal(false)
   const [allGenres] = createResource(getGenres)
-  const showResults = () => query().trim() !== '' || selectedGenres().length > 0 || sortSelected()
+  const showResults = () => searchQuery() !== '' || selectedGenres().length > 0 || sortSelected()
   const featured = () => (showResults() ? undefined : props.games[0])
   const rest = () => (showResults() ? results() : props.games.slice(1, 6))
   const genres = () =>
@@ -40,8 +60,10 @@ export function Discovery(props: DiscoveryProps) {
       firstGenre.localeCompare(secondGenre, locale(), { sensitivity: 'base' }),
     )
   const changeGenres = (update: (current: string[]) => string[]) => {
-    setSelectedGenres(update)
-    setPage(1)
+    batch(() => {
+      setSelectedGenres(update)
+      setPage(1)
+    })
   }
   const visibleGenres = () => {
     const searchText = genreSearch().trim().toLocaleLowerCase(locale())
@@ -56,7 +78,7 @@ export function Discovery(props: DiscoveryProps) {
     })
 
   createEffect(() => {
-    const currentQuery = query().trim()
+    const currentQuery = searchQuery()
     const currentGenres = selectedGenres()
     const currentPage = page()
 
@@ -65,6 +87,10 @@ export function Discovery(props: DiscoveryProps) {
     const controller = new AbortController()
     setIsSearching(true)
     setSearchFailed(false)
+    if (currentPage === 1) {
+      setLoaded([])
+      setLastPage(1)
+    }
 
     const request = currentQuery
       ? searchGamesFromApi(currentQuery, currentPage, currentGenres, controller.signal)
@@ -72,6 +98,7 @@ export function Discovery(props: DiscoveryProps) {
 
     request
       .then((result) => {
+        if (controller.signal.aborted) return
         setLoaded((current) => (currentPage === 1 ? result.games : [...current, ...result.games]))
         setTotal(result.total)
         setLastPage(result.lastPage)
@@ -87,6 +114,26 @@ export function Discovery(props: DiscoveryProps) {
       })
 
     onCleanup(() => controller.abort())
+  })
+
+  createEffect(() => {
+    const currentQuery = searchQuery()
+    if (!currentQuery) {
+      setUserSearch({ status: 'idle' })
+      return
+    }
+
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    setUserSearch({ status: 'loading' })
+
+    searchUsersFromApi(currentQuery, 1, controller.signal)
+      .then((page) => {
+        if (!controller.signal.aborted) setUserSearch({ status: 'ready', page })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setUserSearch({ status: 'error' })
+      })
   })
 
   createEffect(() => {
@@ -109,19 +156,18 @@ export function Discovery(props: DiscoveryProps) {
       </header>
 
       <div class="mt-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_12rem_16rem] md:items-end">
-        <label class="text-mist block text-sm font-medium">
-          {t('discovery.searchLabel')}
-          <input
-            type="search"
-            value={query()}
-            onInput={(event) => {
-              setQuery(event.currentTarget.value)
-              setPage(1)
-            }}
-            placeholder={t('discovery.searchPlaceholder')}
-            class="bg-deep border-edge focus:border-aqua mt-2 w-full rounded-md border px-4 py-3 transition outline-none"
-          />
-        </label>
+        <SearchField
+          label={t('discovery.unifiedSearchLabel')}
+          value={query()}
+          onInput={(value) => {
+            batch(() => {
+              if (value.trim() !== searchQuery()) setPage(1)
+              setQuery(value)
+            })
+          }}
+          placeholder={t('discovery.unifiedSearchPlaceholder')}
+          inputClass="bg-deep border-edge focus:border-aqua mt-2 w-full rounded-md border px-4 py-3 transition outline-none"
+        />
         <div>
           <span class="text-mist block text-sm font-medium">{t('discovery.chooseGenres')}</span>
           <button
@@ -257,6 +303,14 @@ export function Discovery(props: DiscoveryProps) {
             })}
           </p>
         </Show>
+      </Show>
+
+      <Show when={userResults()}>
+        {(page) => (
+          <p class="text-mist/60 mt-3 text-sm" role="status">
+            {t('discovery.userResultCount', { count: page().total })}
+          </p>
+        )}
       </Show>
 
       <Show when={featured()}>
