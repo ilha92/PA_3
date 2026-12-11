@@ -108,7 +108,7 @@ La page catalogue trie **tous les jeux** dans le navigateur, avec les algorithme
 
 **Comment ça marche :**
 
-1. `getAllGames()` télécharge une seule fois `/api/games/all` : tous les jeux, sans résumé, sans grand visuel et sans genres (environ 1,3 Mo pour 5000 jeux, beaucoup moins avec la compression de nginx). Le serveur ne trie pas : les jeux arrivent dans le désordre.
+1. `getAllGames()` télécharge une seule fois `/api/games/all` : tous les jeux, avec les genres, sans résumé ni grand visuel. Le navigateur filtre les titres et les genres avant de trier. Un jeu doit correspondre au titre recherché et à au moins un genre sélectionné, lorsque ces filtres sont renseignés.
 2. L'utilisateur choisit un **critère** (titre, note des joueurs, année), un **ordre** (croissant, décroissant) et un **algorithme** (insertion, rapide, fusion). Le tri fusion est choisi par défaut, pour que la page s'ouvre vite.
 3. `sortGamesWithTiming()` trie, compte les comparaisons et mesure le temps. Le résultat s'affiche sous les menus : « Tri fusion : 5 000 jeux triés en 9,012 ms · 55 234 comparaisons ».
 4. La page découpe elle-même le résultat en pages de 20 (`?page=` dans l'adresse). Changer de page ne refait pas le tri.

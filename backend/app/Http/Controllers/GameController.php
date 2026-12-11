@@ -32,18 +32,19 @@ class GameController extends Controller
     {
         // Pas de orderBy : les jeux arrivent en vrac, le tri se fait côté frontend.
         $games = Game::query()
-            ->select(['id', 'slug', 'title', 'release_year', 'developer', 'cover_url', 'rating'])
+            ->select(['id', 'slug', 'title', 'release_year', 'developer', 'genres', 'cover_url', 'rating'])
             ->withAvg('ratings', 'score')
             ->withCount('ratings')
             ->get();
 
-        // Seulement les champs affichés sur une carte de jeu (pas de résumé ni de grand visuel).
+        // Les champs des cartes et les genres nécessaires au filtre, sans résumé ni grand visuel.
         $data = $games->map(fn (Game $game) => [
             'id' => (string) $game->id,
             'slug' => $game->slug,
             'title' => $game->title,
             'releaseYear' => $game->release_year,
             'developer' => $game->developer,
+            'genres' => $game->genres,
             'coverUrl' => $game->cover_url,
             'rating' => $game->rating,
             'communityRating' => $game->ratings_avg_score === null
