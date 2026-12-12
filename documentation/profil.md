@@ -13,6 +13,12 @@ La page `/profile` remplace l'ancienne page « Ma bibliothèque » (`/library` y
 
 Le bouton « Modifier le profil » ouvre une fenêtre pour changer le nom et la description. En bas de cette fenêtre, « Supprimer mon compte » demande le mot de passe avant de tout effacer.
 
+## Profil public
+
+La page `/users/{id}`, ouverte depuis la recherche de joueurs, montre le profil de n'importe quel joueur, même sans être connecté. Elle affiche les mêmes blocs que `/profile`, en lecture seule. Les emplacements de favoris vides ne sont pas affichés, et le bloc des favoris disparaît si le joueur n'en a choisi aucun. Un joueur connecté qui ouvre sa propre page est redirigé vers `/profile`.
+
+Les deux pages utilisent les mêmes composants : `ProfileHeader` pour l'en-tête, `ProfileSections` pour les favoris, l'activité et les jeux. Les boutons de modification n'apparaissent que si la page leur donne les actions à faire.
+
 ## Base de données
 
 Migration `2026_12_03_120000_add_profile_to_users_table.php` :
@@ -22,11 +28,13 @@ Migration `2026_12_03_120000_add_profile_to_users_table.php` :
 
 ## API
 
-Connexion obligatoire, sauf pour la dernière route.
+Connexion obligatoire, sauf pour les trois routes `/api/users/{id}`.
 
 | Méthode  | Adresse                            | Rôle                                                                     |
 | -------- | ---------------------------------- | ------------------------------------------------------------------------ |
 | `GET`    | `/api/profile`                     | Profil complet : nom, description, images, statistiques, favoris, activité |
+| `GET`    | `/api/users/{id}`                  | Même profil pour n'importe quel joueur, dans `data` (jamais l'e-mail)    |
+| `GET`    | `/api/users/{id}/library?status=`  | Jeux suivis par ce joueur, filtre de statut facultatif                   |
 | `PUT`    | `/api/profile`                     | Modifier `name` (obligatoire) et `bio` (300 caractères max)              |
 | `DELETE` | `/api/profile`                     | Supprimer le compte ; demande `password` et ferme la session             |
 | `PUT`    | `/api/profile/favorites`           | Enregistrer `favorites`, liste ordonnée d'id de jeux (4 max, sans doublon) |
@@ -34,7 +42,7 @@ Connexion obligatoire, sauf pour la dernière route.
 | `DELETE` | `/api/profile/{banner\|avatar}`    | Retirer l'image                                                          |
 | `GET`    | `/api/users/{id}/{banner\|avatar}` | Route publique qui sert l'image                                          |
 
-Les routes d'écriture renvoient le profil complet, que le frontend affiche directement. Un mauvais mot de passe à la suppression renvoie une erreur `422` et le compte reste intact. La suppression efface aussi les notes, avis, favoris et images de l'utilisateur.
+Les deux profils sont construits par `ProfileResource`. Les routes d'écriture renvoient le profil complet, que le frontend affiche directement. Un mauvais mot de passe à la suppression renvoie une erreur `422` et le compte reste intact. La suppression efface aussi les notes, avis, favoris et images de l'utilisateur.
 
 ## Images
 
@@ -42,11 +50,12 @@ Les images sont stockées par Laravel dans `backend/storage/app/private/banners`
 
 ## Fichiers utiles
 
-- `backend/app/Http/Controllers/ProfileController.php`
-- `backend/tests/Feature/ProfileTest.php`
+- `backend/app/Http/Controllers/ProfileController.php` et `PublicProfileController.php`
+- `backend/app/Http/Resources/ProfileResource.php`
+- `backend/tests/Feature/ProfileTest.php` et `PublicProfileTest.php`
 - `frontend/src/services/profile.ts`
-- `frontend/src/pages/Profile.tsx`
-- `frontend/src/components/profile/` : en-tête, fenêtre d'édition, choix d'un favori, liste des jeux suivis
+- `frontend/src/pages/Profile.tsx` et `PublicProfile.tsx`
+- `frontend/src/components/profile/` : en-tête, favoris et activité, fenêtre d'édition, choix d'un favori, liste des jeux suivis
 
 ## Installer
 

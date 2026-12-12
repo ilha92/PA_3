@@ -25,6 +25,8 @@ Un utilisateur ne peut suivre un jeu qu'une seule fois (clé unique `user_id` + 
 | `DELETE` | `/api/games/{slug}/tracking` | Retirer le jeu de la bibliothèque     |
 | `GET`    | `/api/library?status=`     | Lister ses jeux, filtre facultatif     |
 
+Route publique : `GET /api/users/{id}/library?status=` liste les jeux suivis par n'importe quel joueur. La page profil l'utilise, pour soi comme pour les autres.
+
 Route publique (sans connexion) : `GET /api/games/{slug}/reviews` renvoie les avis écrits de tous les joueurs (nom, statut, avis, date). L'e-mail n'est jamais renvoyé.
 
 ## Fichiers utiles

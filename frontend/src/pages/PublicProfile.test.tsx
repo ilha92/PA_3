@@ -22,28 +22,65 @@ function mount(path: string, respond: (path: string) => Response | Promise<Respo
   return fetchApi
 }
 
+const celeste = {
+  id: '7',
+  slug: 'celeste',
+  title: 'Celeste',
+  releaseYear: 2018,
+  developer: 'Maddy Makes Games',
+  genres: [],
+  coverUrl: '/covers/celeste.jpg',
+}
+
 const profile = {
   id: '42',
   name: 'Camille',
   bio: 'Je joue aux RPG.',
   avatarUrl: '/api/users/42/avatar?v=1',
   bannerUrl: '/api/users/42/banner?v=1',
+  memberSince: '2026-01-01',
+  stats: { games: 1, finished: 1, ratings: 1, reviews: 1 },
+  favorites: [celeste],
+  activity: [
+    { game: celeste, score: 5, status: 'termine', review: 'Superbe.', date: '2026-12-01' },
+  ],
 }
 
-test('opens a public profile by ID as a guest and shows no editing controls', async () => {
-  const fetchApi = mount('/users/42', (path) =>
-    path === '/api/users/42'
-      ? Response.json({ data: profile })
-      : new Response(null, { status: 401 }),
-  )
+function respondAsGuest(path: string) {
+  if (path === '/api/users/42') return Response.json({ data: profile })
+  if (path === '/api/users/42/library') {
+    return Response.json({ data: [{ status: 'termine', review: null, game: celeste }] })
+  }
+  return new Response(null, { status: 401 })
+}
+
+test('opens a public profile by ID as a guest with favorites, activity and games', async () => {
+  const fetchApi = mount('/users/42', respondAsGuest)
 
   await vi.waitFor(() => expect(document.querySelector('main h1')?.textContent).toBe('Camille'))
   expect(document.querySelector('main')?.textContent).toContain(profile.bio)
   expect(
     Array.from(document.querySelectorAll<HTMLImageElement>('main header img'), (img) => img.src),
   ).toEqual([`${apiOrigin}${profile.bannerUrl}`, `${apiOrigin}${profile.avatarUrl}`])
-  expect(document.querySelector('main header button, main header input, main header dl')).toBeNull()
+  expect(document.querySelector('main header button, main header input')).toBeNull()
+  expect(document.querySelectorAll('#profile-favorites-title + ol li')).toHaveLength(1)
+  expect(document.querySelector('main')?.textContent).toContain('Superbe.')
+  expect(document.querySelector('main')?.textContent).not.toContain(fr.profile.addFavorite)
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('#profile-games-title ~ ul a[href="/games/celeste"]'),
+    ).not.toBeNull(),
+  )
   expect(fetchApi.mock.calls.map(([url]) => new URL(url).pathname)).not.toContain('/api/profile')
+})
+
+test('redirects to the personal profile when the signed-in user opens their own page', async () => {
+  mount('/users/42', (path) => {
+    if (path === '/api/user') return Response.json({ id: 42, name: 'Camille' })
+    return respondAsGuest(path)
+  })
+
+  await vi.waitFor(() => expect(location.pathname).toBe('/profile'))
 })
 
 test('announces loading and retries after a server error', async () => {
@@ -105,14 +142,7 @@ test('preserves editing controls on the signed-in personal profile', async ({ on
   const fetchApi = mount('/profile', (path) => {
     if (path === '/api/user') return Response.json({ id: 8, name: 'Alex' })
     if (path === '/api/profile') {
-      return Response.json({
-        ...profile,
-        name: 'Alex',
-        memberSince: '2026-01-01',
-        stats: { games: 0, finished: 0, ratings: 0, reviews: 0 },
-        favorites: [],
-        activity: [],
-      })
+      return Response.json({ ...profile, id: '8', name: 'Alex', favorites: [], activity: [] })
     }
     return new Response(null, { status: 404 })
   })

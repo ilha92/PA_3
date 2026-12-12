@@ -1,14 +1,22 @@
-import { useParams } from '@solidjs/router'
+import { useNavigate, useParams } from '@solidjs/router'
 import { createEffect, createResource, Show } from 'solid-js'
+import { useAuth } from '../auth'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { ProfileHeader } from '../components/profile/ProfileHeader'
+import { ProfileSections } from '../components/profile/ProfileSections'
 import { useI18n } from '../i18n'
 import { getPublicProfile } from '../services/profile'
 
 export function PublicProfilePage() {
   const params = useParams()
   const { t } = useI18n()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+
+  createEffect(() => {
+    if (String(user()?.id) === params.id) navigate('/profile', { replace: true })
+  })
   const [profile, { refetch }] = createResource(() => params.id, getPublicProfile)
   const current = () => (profile.loading || profile.error ? undefined : profile())
 
@@ -47,7 +55,14 @@ export function PublicProfilePage() {
             {t('publicProfile.notFound')}
           </p>
         </Show>
-        <Show when={current()}>{(data) => <ProfileHeader profile={data()} />}</Show>
+        <Show when={current()}>
+          {(data) => (
+            <>
+              <ProfileHeader profile={data()} />
+              <ProfileSections profile={data()} />
+            </>
+          )}
+        </Show>
       </main>
       <Footer />
     </>

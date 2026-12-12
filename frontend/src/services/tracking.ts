@@ -48,12 +48,11 @@ export async function deleteTracking(slug: string): Promise<void> {
   if (!response.ok) throw new Error('Impossible de retirer le jeu de la bibliothèque')
 }
 
-// Récupère les jeux suivis, éventuellement filtrés par statut.
-export async function getLibrary(status?: TrackingStatus): Promise<LibraryEntry[]> {
-  const url = status ? `${apiUrl}/library?status=${status}` : `${apiUrl}/library`
-  const response = await fetch(url, {
+// Récupère les jeux suivis par un joueur, éventuellement filtrés par statut.
+export async function getLibrary(userId: string, status?: TrackingStatus): Promise<LibraryEntry[]> {
+  const url = `${apiUrl}/users/${encodeURIComponent(userId)}/library`
+  const response = await fetch(status ? `${url}?status=${status}` : url, {
     headers: { Accept: 'application/json' },
-    credentials: 'include',
   })
   if (!response.ok) throw new Error('Impossible de charger la bibliothèque')
 

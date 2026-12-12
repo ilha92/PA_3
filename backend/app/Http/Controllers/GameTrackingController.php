@@ -6,6 +6,7 @@ use App\Http\Resources\GameResource;
 use App\Models\Game;
 use App\Models\GameTracking;
 use App\Models\ReviewLike;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -94,14 +95,19 @@ class GameTrackingController extends Controller
         return response()->json(['data' => $reviews]);
     }
 
-    // Liste les jeux suivis par l'utilisateur, avec un filtre optionnel sur le statut.
     public function library(Request $request): JsonResponse
+    {
+        return $this->userLibrary($request, $request->user());
+    }
+
+    // Liste les jeux suivis par un utilisateur, avec un filtre optionnel sur le statut.
+    public function userLibrary(Request $request, User $user): JsonResponse
     {
         $validated = $request->validate([
             'status' => ['nullable', Rule::in(GameTracking::STATUSES)],
         ]);
 
-        $query = $request->user()->gameTrackings()->with('game')->latest('updated_at');
+        $query = $user->gameTrackings()->with('game')->latest('updated_at');
 
         if (! empty($validated['status'])) {
             $query->where('status', $validated['status']);

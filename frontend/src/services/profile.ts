@@ -11,6 +11,7 @@ export type ActivityEntry = {
 }
 
 export type Profile = {
+  id: string
   name: string
   bio: string | null
   bannerUrl: string | null
@@ -21,11 +22,7 @@ export type Profile = {
   activity: ActivityEntry[]
 }
 
-export type PublicProfile = Pick<Profile, 'name' | 'bio' | 'avatarUrl' | 'bannerUrl'> & {
-  id: string
-}
-
-function resolveProfileImages<T extends Pick<Profile, 'bannerUrl' | 'avatarUrl'>>(profile: T): T {
+function resolveProfileImages(profile: Profile): Profile {
   return {
     ...profile,
     bannerUrl: profile.bannerUrl && `${apiOrigin}${profile.bannerUrl}`,
@@ -39,14 +36,14 @@ async function readProfile(response: Response): Promise<Profile> {
   return resolveProfileImages((await response.json()) as Profile)
 }
 
-export async function getPublicProfile(id: string): Promise<PublicProfile | null> {
+export async function getPublicProfile(id: string): Promise<Profile | null> {
   const response = await fetch(`${apiUrl}/users/${encodeURIComponent(id)}`, {
     headers: { Accept: 'application/json' },
   })
   if (response.status === 404) return null
   if (!response.ok) throw new Error('Impossible de charger le profil public')
 
-  const { data } = (await response.json()) as { data: PublicProfile }
+  const { data } = (await response.json()) as { data: Profile }
   return resolveProfileImages(data)
 }
 

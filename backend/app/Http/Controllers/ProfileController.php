@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\GameResource;
-use App\Models\Game;
+use App\Http\Resources\ProfileResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,26 +13,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
-    // Renvoie tout ce qu'affiche la page profil de l'utilisateur connecté.
     public function show(Request $request): JsonResponse
     {
-        $user = $request->user();
-
-        return response()->json([
-            'name' => $user->name,
-            'bio' => $user->bio,
-            'bannerUrl' => $user->profileImageUrl('banner'),
-            'avatarUrl' => $user->profileImageUrl('avatar'),
-            'memberSince' => $user->created_at->toDateString(),
-            'stats' => [
-                'games' => $user->gameTrackings()->count(),
-                'finished' => $user->gameTrackings()->where('status', 'termine')->count(),
-                'ratings' => $user->gameRatings()->count(),
-                'reviews' => $user->gameTrackings()->whereNotNull('review')->where('review', '!=', '')->count(),
-            ],
-            'favorites' => GameResource::collection($user->favoriteGames()->get()),
-            'activity' => $this->activity($user),
-        ]);
+        return response()->json((new ProfileResource($request->user()))->resolve($request));
     }
 
     public function update(Request $request): JsonResponse
@@ -120,33 +102,5 @@ class ProfileController extends Controller
             Storage::delete($user->$column);
         }
         $user->update([$column => $path]);
-    }
-
-    // L'horodatage change l'adresse à chaque modification, pour contourner le cache du navigateur.
-    // Les 4 derniers jeux notés ou commentés, avec la note et l'avis de chacun.
-    private function activity(User $user): array
-    {
-        $ratings = $user->gameRatings()->latest('updated_at')->limit(4)->get(['game_id', 'updated_at']);
-        $reviews = $user->gameTrackings()
-            ->whereNotNull('review')
-            ->where('review', '!=', '')
-            ->latest('updated_at')
-            ->limit(4)
-            ->get(['game_id', 'updated_at']);
-
-        $latest = $ratings->toBase()->concat($reviews)->sortByDesc('updated_at')->unique('game_id')->take(4);
-        $gameIds = $latest->pluck('game_id');
-
-        $games = Game::query()->whereIn('id', $gameIds)->get()->keyBy('id');
-        $scores = $user->gameRatings()->whereIn('game_id', $gameIds)->pluck('score', 'game_id');
-        $trackings = $user->gameTrackings()->whereIn('game_id', $gameIds)->get()->keyBy('game_id');
-
-        return $latest->map(fn ($entry) => [
-            'game' => new GameResource($games[$entry->game_id]),
-            'score' => $scores->get($entry->game_id),
-            'status' => $trackings->get($entry->game_id)?->status,
-            'review' => $trackings->get($entry->game_id)?->review ?: null,
-            'date' => $entry->updated_at->toDateString(),
-        ])->values()->all();
     }
 }
