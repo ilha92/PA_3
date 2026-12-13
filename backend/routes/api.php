@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameRatingController;
 use App\Http\Controllers\GameSearchController;
@@ -40,6 +41,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile/favorites', [ProfileController::class, 'updateFavorites']);
     Route::post('/profile/{type}', [ProfileController::class, 'updateImage'])->whereIn('type', ['banner', 'avatar']);
     Route::delete('/profile/{type}', [ProfileController::class, 'destroyImage'])->whereIn('type', ['banner', 'avatar']);
+
+    Route::post('/users/{user}/follow', [FollowController::class, 'store'])->whereNumber('user');
+    Route::delete('/users/{user}/follow', [FollowController::class, 'destroy'])->whereNumber('user');
 
     Route::post('/reviews/{tracking}/like', [ReviewLikeController::class, 'store']);
     Route::delete('/reviews/{tracking}/like', [ReviewLikeController::class, 'destroy']);

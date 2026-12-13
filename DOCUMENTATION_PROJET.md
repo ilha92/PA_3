@@ -82,6 +82,7 @@ La page `/profile` remplace l’ancienne page « Ma bibliothèque » (`/library`
 | `DELETE` | `/api/profile/{banner\|avatar}` | Retire la bannière ou la photo de profil. |
 | `GET` | `/api/users/{id}` | Route publique : le même profil pour n’importe quel joueur (page `/users/{id}`). |
 | `GET` | `/api/users/{id}/library?status=` | Route publique : les jeux suivis par ce joueur. |
+| `POST` / `DELETE` | `/api/users/{id}/follow` | Suivre ou ne plus suivre ce joueur. |
 | `GET` | `/api/users/{id}/{banner\|avatar}` | Route publique qui sert l’image. |
 
 Les images sont stockées dans `backend/storage/app/private/banners` et `avatars` (volume `backend-storage` en production) et servies par Laravel, sans configuration nginx. Les routes d’écriture renvoient le profil complet, que le frontend affiche directement. Sans bannière, la page affiche le dégradé du site ; sans photo, l’initiale du nom.

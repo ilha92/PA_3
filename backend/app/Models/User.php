@@ -39,6 +39,18 @@ class User extends Authenticatable
         return $this->belongsToMany(Game::class, 'favorite_games')->orderByPivot('position');
     }
 
+    // Les joueurs que cet utilisateur suit.
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'follower_id', 'followed_id')->withTimestamps();
+    }
+
+    // Les joueurs qui suivent cet utilisateur.
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'followed_id', 'follower_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *

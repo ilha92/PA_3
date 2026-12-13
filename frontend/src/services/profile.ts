@@ -17,7 +17,16 @@ export type Profile = {
   bannerUrl: string | null
   avatarUrl: string | null
   memberSince: string
-  stats: { games: number; finished: number; ratings: number; reviews: number }
+  stats: {
+    games: number
+    finished: number
+    ratings: number
+    reviews: number
+    followers: number
+    following: number
+  }
+  /** Vrai si l'utilisateur connecté suit ce profil. */
+  isFollowing: boolean
   favorites: Game[]
   activity: ActivityEntry[]
 }
@@ -36,15 +45,26 @@ async function readProfile(response: Response): Promise<Profile> {
   return resolveProfileImages((await response.json()) as Profile)
 }
 
-export async function getPublicProfile(id: string): Promise<Profile | null> {
-  const response = await fetch(`${apiUrl}/users/${encodeURIComponent(id)}`, {
-    headers: { Accept: 'application/json' },
-  })
-  if (response.status === 404) return null
+async function readPublicProfile(response: Response): Promise<Profile> {
   if (!response.ok) throw new Error('Impossible de charger le profil public')
 
   const { data } = (await response.json()) as { data: Profile }
   return resolveProfileImages(data)
+}
+
+export async function getPublicProfile(id: string): Promise<Profile | null> {
+  const response = await fetch(`${apiUrl}/users/${encodeURIComponent(id)}`, {
+    headers: { Accept: 'application/json' },
+    // La session indique si l'utilisateur connecté suit déjà ce profil.
+    credentials: 'include',
+  })
+  if (response.status === 404) return null
+  return readPublicProfile(response)
+}
+
+export async function followUser(id: string, follow: boolean): Promise<Profile> {
+  const url = `${apiUrl}/users/${encodeURIComponent(id)}/follow`
+  return readPublicProfile(await sendWithSession(url, follow ? 'POST' : 'DELETE'))
 }
 
 export type ProfileImage = 'banner' | 'avatar'

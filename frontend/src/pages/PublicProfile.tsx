@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from '@solidjs/router'
-import { createEffect, createResource, Show } from 'solid-js'
+import { createEffect, createResource, createSignal, Show } from 'solid-js'
 import { useAuth } from '../auth'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { ProfileHeader } from '../components/profile/ProfileHeader'
 import { ProfileSections } from '../components/profile/ProfileSections'
 import { useI18n } from '../i18n'
-import { getPublicProfile } from '../services/profile'
+import { followUser, getPublicProfile, type Profile } from '../services/profile'
 
 export function PublicProfilePage() {
   const params = useParams()
@@ -17,8 +17,23 @@ export function PublicProfilePage() {
   createEffect(() => {
     if (String(user()?.id) === params.id) navigate('/profile', { replace: true })
   })
-  const [profile, { refetch }] = createResource(() => params.id, getPublicProfile)
+  const [profile, { refetch, mutate }] = createResource(() => params.id, getPublicProfile)
   const current = () => (profile.loading || profile.error ? undefined : profile())
+  const [busy, setBusy] = createSignal(false)
+  const [followError, setFollowError] = createSignal(false)
+
+  async function toggleFollow(data: Profile) {
+    if (!user()) return navigate('/login')
+    setBusy(true)
+    setFollowError(false)
+    try {
+      mutate(await followUser(data.id, !data.isFollowing))
+    } catch {
+      setFollowError(true)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   createEffect(() => {
     const data = current()
@@ -58,7 +73,16 @@ export function PublicProfilePage() {
         <Show when={current()}>
           {(data) => (
             <>
-              <ProfileHeader profile={data()} />
+              <ProfileHeader
+                profile={data()}
+                busy={busy()}
+                onFollow={() => void toggleFollow(data())}
+              />
+              <Show when={followError()}>
+                <p class="shell text-sun mt-8 text-sm" role="alert">
+                  {t('profile.followError')}
+                </p>
+              </Show>
               <ProfileSections profile={data()} />
             </>
           )}
