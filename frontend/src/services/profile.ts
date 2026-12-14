@@ -86,6 +86,11 @@ export async function saveFavorites(favorites: string[]): Promise<Profile> {
   return readProfile(await sendWithSession(`${apiUrl}/profile/favorites`, 'PUT', { favorites }))
 }
 
+export async function saveAmbiance(ambiance: string): Promise<void> {
+  const response = await sendWithSession(`${apiUrl}/profile/ambiance`, 'PUT', { ambiance })
+  if (!response.ok) throw new Error('Impossible de sauver le thème')
+}
+
 /** Renvoie faux si le mot de passe est incorrect. */
 export async function deleteAccount(password: string): Promise<boolean> {
   const response = await sendWithSession(`${apiUrl}/profile`, 'DELETE', { password })

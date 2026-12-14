@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
@@ -45,6 +46,17 @@ class ProfileController extends Controller
         }
 
         return $this->show($request);
+    }
+
+    public function updateAmbiance(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ambiance' => ['required', 'string', Rule::in(['none', 'frutigeraero', 'greennostalgia', 'ambiance'])],
+        ]);
+
+        $request->user()->update(['ambiance' => $validated['ambiance']]);
+
+        return response()->json(['ambiance' => $validated['ambiance']]);
     }
 
     // Supprime le compte et tout ce qui en dépend (notes, avis, favoris, images), puis ferme la session.

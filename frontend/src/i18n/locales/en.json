@@ -10,6 +10,17 @@
     "backHome": "Back to home",
     "notFound": "Page not found"
   },
+  "commandMenu": {
+    "themes": {
+      "title": "Themes",
+      "items": {
+        "frutigeraero": "Frutigeraero",
+        "greennostalgia": "Greennostalgia",
+        "ambiance": "Ambiance",
+        "none": "No theme"
+      }
+    }
+  },
   "navbar": {
     "brandTagline": "Game journal",
     "home": "Home",

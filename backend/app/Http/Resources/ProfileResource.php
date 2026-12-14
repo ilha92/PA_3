@@ -30,6 +30,10 @@ class ProfileResource extends JsonResource
             ],
             // Vrai si le joueur connecté qui regarde la page suit ce profil (faux pour un visiteur).
             'isFollowing' => (bool) $request->user('sanctum')?->following()->whereKey($this->id)->exists(),
+            'ambiance' => $this->when(
+                $request->user('sanctum')?->is($this->resource),
+                $this->ambiance ?? 'none',
+            ),
             'favorites' => GameResource::collection($this->favoriteGames()->get()),
             'activity' => $this->activity(),
         ];
