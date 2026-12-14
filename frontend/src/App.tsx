@@ -1,4 +1,5 @@
 import { A, Navigate, Route, Router } from '@solidjs/router'
+import { CommandMenuHost } from './components/command/CommandMenuHost'
 import { AuthProvider } from './auth'
 import { I18nProvider, useI18n } from './i18n'
 import { Login, Register } from './pages/Auth'
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <I18nProvider>
       <AuthProvider>
+        <CommandMenuHost />
         <Router>
           <Route path="/" component={Home} />
           <Route path="/games" component={GameCatalog} />

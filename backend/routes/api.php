@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::delete('/profile', [ProfileController::class, 'destroy']);
     Route::put('/profile/favorites', [ProfileController::class, 'updateFavorites']);
+    Route::put('/profile/ambiance', [ProfileController::class, 'updateAmbiance']);
     Route::post('/profile/{type}', [ProfileController::class, 'updateImage'])->whereIn('type', ['banner', 'avatar']);
     Route::delete('/profile/{type}', [ProfileController::class, 'destroyImage'])->whereIn('type', ['banner', 'avatar']);
 

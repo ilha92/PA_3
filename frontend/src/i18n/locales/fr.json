@@ -10,6 +10,17 @@
     "backHome": "Retour à l’accueil",
     "notFound": "Page introuvable"
   },
+  "commandMenu": {
+    "themes": {
+      "title": "Thèmes",
+      "items": {
+        "frutigeraero": "Frutiger Aero",
+        "greennostalgia": "Green Nostalgia",
+        "ambiance": "Ambiance",
+        "none": "Aucun thème"
+      }
+    }
+  },
   "navbar": {
     "brandTagline": "Journal de jeu",
     "home": "Accueil",

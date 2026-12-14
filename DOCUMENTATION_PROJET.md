@@ -78,6 +78,7 @@ La page `/profile` remplace l’ancienne page « Ma bibliothèque » (`/library`
 | `PUT` | `/api/profile` | Enregistre `name` (obligatoire) et `bio` (300 caractères max). |
 | `DELETE` | `/api/profile` | Supprime le compte et tout ce qui en dépend ; demande `password`, puis ferme la session. |
 | `PUT` | `/api/profile/favorites` | Enregistre `favorites`, la liste ordonnée des id de jeux (4 max). |
+| `PUT` | `/api/profile/ambiance` | Enregistre le thème audio du joueur (`none`, `frutigeraero`, `greennostalgia`, `ambiance`). |
 | `POST` | `/api/profile/{banner\|avatar}` | Importe la bannière ou la photo de profil (champ `image`, JPG, PNG ou WebP, 2 Mo max). |
 | `DELETE` | `/api/profile/{banner\|avatar}` | Retire la bannière ou la photo de profil. |
 | `GET` | `/api/users/{id}` | Route publique : le même profil pour n’importe quel joueur (page `/users/{id}`). |
@@ -88,6 +89,12 @@ La page `/profile` remplace l’ancienne page « Ma bibliothèque » (`/library`
 Les images sont stockées dans `backend/storage/app/private/banners` et `avatars` (volume `backend-storage` en production) et servies par Laravel, sans configuration nginx. Les routes d’écriture renvoient le profil complet, que le frontend affiche directement. Sans bannière, la page affiche le dégradé du site ; sans photo, l’initiale du nom.
 
 Voir aussi [documentation/profil.md](documentation/profil.md).
+
+## Menu de commande (thèmes audio)
+
+Raccourci **⌘M** / **Ctrl+M** : fenêtre avec les thèmes d’ambiance (musique en boucle ou silence). Le choix est sauvegardé en base pour les joueurs connectés (`users.ambiance`) et rejoué au rechargement via la session (`GET /api/user`). Les MP3 sont dans `frontend/public/themes/` ; redémarrer le service `frontend` après en avoir ajouté.
+
+Voir [documentation/command-menu.md](documentation/command-menu.md).
 
 ## Vérification et dépannage
 

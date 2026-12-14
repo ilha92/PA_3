@@ -4,6 +4,7 @@ export type AuthUser = {
   id: number
   name: string
   email: string
+  ambiance?: string
 }
 
 export type AuthProblem =

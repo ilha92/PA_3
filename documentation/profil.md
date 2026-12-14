@@ -34,6 +34,10 @@ Migration `2026_12_11_120000_create_follows_table.php` :
 
 - Table `follows` : `follower_id` suit `followed_id` (deux utilisateurs). Clé primaire sur les deux : on ne suit un joueur qu'une fois. Les abonnements sont supprimés avec l'un ou l'autre compte.
 
+Migration `2026_12_14_120000_add_ambiance_to_users_table.php` :
+
+- Colonne `ambiance` sur `users` : thème audio choisi dans le menu ⌘M / Ctrl+M (défaut `none`). Détail dans [command-menu.md](command-menu.md).
+
 ## API
 
 Connexion obligatoire, sauf pour les trois routes `/api/users/{id}`.
@@ -48,6 +52,7 @@ Connexion obligatoire, sauf pour les trois routes `/api/users/{id}`.
 | `PUT`    | `/api/profile`                     | Modifier `name` (obligatoire) et `bio` (300 caractères max)              |
 | `DELETE` | `/api/profile`                     | Supprimer le compte ; demande `password` et ferme la session             |
 | `PUT`    | `/api/profile/favorites`           | Enregistrer `favorites`, liste ordonnée d'id de jeux (4 max, sans doublon) |
+| `PUT`    | `/api/profile/ambiance`            | Enregistrer le thème audio (`ambiance` : `none` ou un id de thème autorisé) |
 | `POST`   | `/api/profile/{banner\|avatar}`    | Importer une image (champ `image`, JPG, PNG ou WebP, 2 Mo max)           |
 | `DELETE` | `/api/profile/{banner\|avatar}`    | Retirer l'image                                                          |
 | `GET`    | `/api/users/{id}/{banner\|avatar}` | Route publique qui sert l'image                                          |

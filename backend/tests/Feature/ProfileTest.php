@@ -18,6 +18,7 @@ class ProfileTest extends TestCase
         $this->getJson('/api/profile')->assertUnauthorized();
         $this->putJson('/api/profile', ['name' => 'Kenzo'])->assertUnauthorized();
         $this->putJson('/api/profile/favorites', ['favorites' => []])->assertUnauthorized();
+        $this->putJson('/api/profile/ambiance', ['ambiance' => 'none'])->assertUnauthorized();
         $this->deleteJson('/api/profile', ['password' => 'password'])->assertUnauthorized();
         $this->postJson('/api/profile/banner')->assertUnauthorized();
     }
@@ -35,6 +36,24 @@ class ProfileTest extends TestCase
         $this->actingAs($user)
             ->putJson('/api/profile', ['name' => '', 'bio' => str_repeat('a', 301)])
             ->assertJsonValidationErrors(['name', 'bio']);
+    }
+
+    public function test_un_utilisateur_enregistre_son_theme_ambiance(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->putJson('/api/profile/ambiance', ['ambiance' => 'ambiance'])
+            ->assertOk()
+            ->assertJsonPath('ambiance', 'ambiance');
+
+        $this->actingAs($user)
+            ->getJson('/api/user')
+            ->assertJsonPath('ambiance', 'ambiance');
+
+        $this->actingAs($user)
+            ->putJson('/api/profile/ambiance', ['ambiance' => 'inconnu'])
+            ->assertJsonValidationErrors('ambiance');
     }
 
     public function test_un_utilisateur_range_ses_favoris_dans_l_ordre(): void

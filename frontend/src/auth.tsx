@@ -1,4 +1,13 @@
-import { createContext, createSignal, onMount, useContext, type Accessor, type JSX } from 'solid-js'
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  onMount,
+  useContext,
+  type Accessor,
+  type JSX,
+} from 'solid-js'
+import { setAmbiance } from './lib/ambiance'
 import {
   currentUser,
   login as loginRequest,
@@ -23,6 +32,15 @@ type AuthContext = {
 }
 
 const Auth = createContext<AuthContext>()
+
+function AmbianceSync(props: { ready: Accessor<boolean>; user: Accessor<AuthUser | null> }) {
+  createEffect(() => {
+    if (!props.ready()) return
+    const id = props.user()?.ambiance ?? 'none'
+    setAmbiance(id)
+  })
+  return null
+}
 
 function isAuthProblem(error: unknown): error is AuthProblem {
   return [
@@ -84,6 +102,7 @@ export function AuthProvider(props: { children: JSX.Element }) {
   async function logout(): Promise<void> {
     await logoutRequest()
     setUser(null)
+    setAmbiance('none')
   }
 
   async function refresh(): Promise<void> {
@@ -92,6 +111,7 @@ export function AuthProvider(props: { children: JSX.Element }) {
 
   return (
     <Auth.Provider value={{ user, ready, login, register, verifyRegistration, logout, refresh }}>
+      <AmbianceSync ready={ready} user={user} />
       {props.children}
     </Auth.Provider>
   )
