@@ -1,6 +1,5 @@
 import { useNavigate } from '@solidjs/router'
 import { createSignal, onCleanup, onMount, Show } from 'solid-js'
-import logo from '../../assets/replay-logo.png'
 import { useAuth } from '../../auth'
 import { BRAND } from '../../data/brand'
 import { useI18n } from '../../i18n'
@@ -62,9 +61,8 @@ export function Navbar() {
         classList={{ 'bg-deep/85 backdrop-blur-md': lifted() }}
       >
         <div class="shell flex h-14 items-center">
-          <a href="/" class="flex shrink-0 items-center gap-2.5">
-            <img src={logo} alt="" class="h-8 w-auto" />
-            <span class="font-display text-sm font-semibold tracking-tight">{BRAND}</span>
+          <a href="/" class="flex shrink-0 items-center">
+            <img src="/replay.png" alt={BRAND} class="h-12 w-auto mix-blend-screen" />
           </a>
 
           <nav aria-label={t('navbar.primaryNav')} class="ml-10 hidden items-center gap-6 md:flex">
