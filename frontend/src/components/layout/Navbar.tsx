@@ -95,6 +95,14 @@ export function Navbar() {
             >
               {(user) => (
                 <>
+                  <Show when={user().is_admin}>
+                    <a
+                      href="/admin"
+                      class="text-aqua hover:text-foam text-[0.68rem] font-medium tracking-[0.18em] uppercase transition-colors md:hidden"
+                    >
+                      {t('navbar.admin')}
+                    </a>
+                  </Show>
                   <a
                     href="/profile"
                     title={t('navbar.profile')}

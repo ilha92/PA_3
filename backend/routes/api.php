@@ -51,11 +51,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/reviews/{tracking}/like', [ReviewLikeController::class, 'destroy']);
 
     Route::get('/user', function (Request $request) {
-        return $request->user();
+        $user = $request->user();
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'ambiance' => $user->ambiance ?? 'none',
+            'is_admin' => $user->isAdmin(),
+        ];
     });
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/users', [AdminUserController::class, 'index']);
+    Route::post('/users', [AdminUserController::class, 'store']);
+    Route::get('/users/{user}', [AdminUserController::class, 'show'])->whereNumber('user');
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->whereNumber('user');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->whereNumber('user');
 });

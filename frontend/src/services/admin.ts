@@ -16,6 +16,23 @@ export type AdminUsersPage = {
   total: number
 }
 
+export type AdminUserInput = {
+  name: string
+  email: string
+  password?: string
+  password_confirmation?: string
+  is_admin: boolean
+}
+
+async function readAdminUser(response: Response): Promise<AdminUserRow> {
+  if (response.status === 403) throw new Error('forbidden')
+  if (response.status === 422) throw new Error('validation')
+  if (!response.ok) throw new Error('Admin request failed')
+
+  const { data } = (await response.json()) as { data: AdminUserRow }
+  return data
+}
+
 async function readAdminUsers(response: Response): Promise<AdminUsersPage> {
   if (response.status === 403) throw new Error('forbidden')
   if (!response.ok) throw new Error('Admin request failed')
@@ -42,17 +59,33 @@ export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
   return readAdminUsers(response)
 }
 
-export async function setUserAdmin(userId: number, isAdmin: boolean): Promise<AdminUserRow> {
-  const response = await sendWithSession(`${apiUrl}/admin/users/${userId}`, 'PUT', {
-    is_admin: isAdmin,
-  })
+export async function createAdminUser(input: AdminUserInput): Promise<AdminUserRow> {
+  const response = await sendWithSession(`${apiUrl}/admin/users`, 'POST', input)
+  return readAdminUser(response)
+}
+
+export async function updateAdminUser(
+  userId: number,
+  input: Partial<AdminUserInput>,
+): Promise<AdminUserRow> {
+  const response = await sendWithSession(`${apiUrl}/admin/users/${userId}`, 'PUT', input)
 
   if (response.status === 422) {
-    throw new Error('self_demote')
+    const body = (await response.json().catch(() => ({}))) as { errors?: Record<string, string[]> }
+    if (body.errors?.is_admin) throw new Error('self_demote')
+    throw new Error('validation')
   }
   if (response.status === 403) throw new Error('forbidden')
   if (!response.ok) throw new Error('Admin request failed')
 
   const { data } = (await response.json()) as { data: AdminUserRow }
   return data
+}
+
+export async function deleteAdminUser(userId: number): Promise<void> {
+  const response = await sendWithSession(`${apiUrl}/admin/users/${userId}`, 'DELETE')
+
+  if (response.status === 422) throw new Error('self_delete')
+  if (response.status === 403) throw new Error('forbidden')
+  if (!response.ok && response.status !== 204) throw new Error('Admin request failed')
 }

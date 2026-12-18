@@ -313,10 +313,13 @@
     "meta": "Admin — Replay",
     "eyebrow": "Administration",
     "title": "Users",
-    "lead": "Registered accounts. Toggle Admin to grant or revoke access (you cannot remove your own admin role).",
+    "lead": "Create, edit, or delete accounts. You cannot remove your own admin role or delete yourself.",
     "loading": "Loading users…",
     "error": "Could not load users.",
     "selfDemote": "You cannot remove your own admin access.",
+    "selfDelete": "You cannot delete your own account here.",
+    "validation": "Check the form fields (email already taken, password, etc.).",
+    "deleteConfirm": "Delete account {name}? This cannot be undone.",
     "total": "{count} user(s)",
     "yes": "Yes",
     "no": "No",
@@ -329,7 +332,22 @@
       "email": "Email",
       "verified": "Email verified",
       "since": "Joined",
-      "admin": "Admin"
+      "admin": "Admin",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "New user",
+      "editTitle": "Edit user",
+      "password": "Password",
+      "passwordOptional": "New password (optional)",
+      "passwordConfirm": "Confirm password",
+      "create": "Create",
+      "save": "Save",
+      "cancel": "Cancel"
     }
   },
   "reviews": {

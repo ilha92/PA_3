@@ -313,10 +313,13 @@
     "meta": "Administration — Replay",
     "eyebrow": "Administration",
     "title": "Utilisateurs",
-    "lead": "Liste des comptes inscrits. Coche « Admin » pour donner ou retirer les droits (tu ne peux pas te retirer toi-même).",
+    "lead": "Crée, modifie ou supprime des comptes. Tu ne peux pas te retirer l’admin ni te supprimer toi-même.",
     "loading": "Chargement des utilisateurs…",
     "error": "Impossible de charger les utilisateurs.",
     "selfDemote": "Tu ne peux pas retirer ton propre accès admin.",
+    "selfDelete": "Tu ne peux pas supprimer ton propre compte ici.",
+    "validation": "Vérifie les champs du formulaire (e-mail déjà pris, mot de passe, etc.).",
+    "deleteConfirm": "Supprimer le compte {name} ? Cette action est définitive.",
     "total": "{count} utilisateur(s)",
     "yes": "Oui",
     "no": "Non",
@@ -329,7 +332,22 @@
       "email": "E-mail",
       "verified": "E-mail confirmé",
       "since": "Inscrit le",
-      "admin": "Admin"
+      "admin": "Admin",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "form": {
+      "createTitle": "Nouvel utilisateur",
+      "editTitle": "Modifier l’utilisateur",
+      "password": "Mot de passe",
+      "passwordOptional": "Nouveau mot de passe (optionnel)",
+      "passwordConfirm": "Confirmer le mot de passe",
+      "create": "Créer",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
     }
   },
   "reviews": {

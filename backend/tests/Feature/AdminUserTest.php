@@ -35,7 +35,51 @@ class AdminUserTest extends TestCase
             ]);
     }
 
-    public function test_admins_can_promote_another_user(): void
+    public function test_admins_can_create_a_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->postJson('/api/admin/users', [
+            'name' => 'Nouveau',
+            'email' => 'nouveau@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'is_admin' => true,
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.email', 'nouveau@example.com')
+            ->assertJsonPath('data.is_admin', true);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'nouveau@example.com',
+            'is_admin' => true,
+        ]);
+        $this->assertNotNull(User::where('email', 'nouveau@example.com')->value('email_verified_at'));
+    }
+
+    public function test_admins_can_update_a_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create(['name' => 'Ancien']);
+
+        $this->actingAs($admin)->putJson("/api/admin/users/{$member->id}", [
+            'name' => 'Nouveau nom',
+            'email' => 'renomme@example.com',
+            'is_admin' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Nouveau nom')
+            ->assertJsonPath('data.email', 'renomme@example.com');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $member->id,
+            'name' => 'Nouveau nom',
+            'email' => 'renomme@example.com',
+            'is_admin' => true,
+        ]);
+    }
+
+    public function test_admins_can_promote_another_user_with_admin_flag_only(): void
     {
         $admin = User::factory()->admin()->create();
         $member = User::factory()->create(['is_admin' => false]);
@@ -58,10 +102,34 @@ class AdminUserTest extends TestCase
         $this->assertTrue($admin->fresh()->isAdmin());
     }
 
+    public function test_admins_can_delete_another_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create();
+
+        $this->actingAs($admin)->deleteJson("/api/admin/users/{$member->id}")
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('users', ['id' => $member->id]);
+    }
+
+    public function test_admin_cannot_delete_themselves(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->deleteJson("/api/admin/users/{$admin->id}")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['user']);
+
+        $this->assertModelExists($admin);
+    }
+
     public function test_user_endpoint_includes_is_admin_flag(): void
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->getJson('/api/user')->assertJsonPath('is_admin', true);
+        $this->actingAs($admin)->getJson('/api/user')
+            ->assertJsonPath('is_admin', true)
+            ->assertJsonMissingPath('password');
     }
 }

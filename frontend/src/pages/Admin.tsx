@@ -1,17 +1,27 @@
 import { useNavigate } from '@solidjs/router'
 import { createEffect, createResource, createSignal, For, Show } from 'solid-js'
 import { useAuth } from '../auth'
+import { AdminUserForm } from '../components/admin/AdminUserForm'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { useI18n } from '../i18n'
-import { getAdminUsers, setUserAdmin, type AdminUsersPage } from '../services/admin'
+import {
+  createAdminUser,
+  deleteAdminUser,
+  getAdminUsers,
+  updateAdminUser,
+  type AdminUserInput,
+  type AdminUserRow,
+} from '../services/admin'
 
 export function Admin() {
   const { t } = useI18n()
   const { user, ready } = useAuth()
   const navigate = useNavigate()
   const [page, setPage] = createSignal(1)
-  const [busyId, setBusyId] = createSignal<number | null>(null)
+  const [busy, setBusy] = createSignal(false)
+  const [editing, setEditing] = createSignal<AdminUserRow | null>(null)
+  const [createKey, setCreateKey] = createSignal(0)
   const [error, setError] = createSignal('')
 
   const [listing, { refetch }] = createResource(page, getAdminUsers)
@@ -25,18 +35,56 @@ export function Admin() {
     document.title = t('admin.meta')
   })
 
-  async function toggleAdmin(row: AdminUsersPage['users'][number], checked: boolean) {
-    setBusyId(row.id)
+  function problemKey(err: unknown): string {
+    if (!(err instanceof Error)) return 'admin.error'
+    if (err.message === 'self_demote') return 'admin.selfDemote'
+    if (err.message === 'self_delete') return 'admin.selfDelete'
+    if (err.message === 'validation') return 'admin.validation'
+    return 'admin.error'
+  }
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
     setError('')
     try {
-      await setUserAdmin(row.id, checked)
+      await action()
       await refetch()
     } catch (err) {
-      setError(t(err instanceof Error && err.message === 'self_demote' ? 'admin.selfDemote' : 'admin.error'))
+      setError(t(problemKey(err)))
       await refetch()
     } finally {
-      setBusyId(null)
+      setBusy(false)
     }
+  }
+
+  async function toggleAdmin(row: AdminUserRow, checked: boolean) {
+    await run(async () => {
+      await updateAdminUser(row.id, { is_admin: checked })
+    })
+  }
+
+  async function createUser(input: AdminUserInput) {
+    await run(async () => {
+      await createAdminUser(input)
+      setCreateKey((key) => key + 1)
+    })
+  }
+
+  async function saveUser(input: AdminUserInput) {
+    const row = editing()
+    if (!row) return
+    await run(async () => {
+      await updateAdminUser(row.id, input)
+      setEditing(null)
+    })
+  }
+
+  async function removeUser(row: AdminUserRow) {
+    if (!window.confirm(t('admin.deleteConfirm', { name: row.name }))) return
+    await run(async () => {
+      await deleteAdminUser(row.id)
+      if (editing()?.id === row.id) setEditing(null)
+    })
   }
 
   return (
@@ -52,6 +100,27 @@ export function Admin() {
           </h1>
           <p class="text-mist/80 mt-4 max-w-2xl text-sm leading-relaxed">{t('admin.lead')}</p>
         </header>
+
+        <Show when={!editing()}>
+          <AdminUserForm
+            mode="create"
+            resetToken={createKey()}
+            busy={busy()}
+            onSubmit={createUser}
+          />
+        </Show>
+
+        <Show when={editing()}>
+          {(row) => (
+            <AdminUserForm
+              mode="edit"
+              initial={row()}
+              busy={busy()}
+              onCancel={() => setEditing(null)}
+              onSubmit={saveUser}
+            />
+          )}
+        </Show>
 
         <Show when={listing.loading}>
           <p class="mt-12 text-sm" role="status">
@@ -78,7 +147,7 @@ export function Admin() {
                 {t('admin.total', { count: data().total })}
               </p>
               <div class="border-edge overflow-x-auto rounded-lg border">
-                <table class="w-full min-w-[36rem] text-left text-sm">
+                <table class="w-full min-w-[42rem] text-left text-sm">
                   <thead class="bg-deep/60 text-mist/70 text-[0.65rem] tracking-[0.14em] uppercase">
                     <tr>
                       <th scope="col" class="px-4 py-3 font-medium">
@@ -96,12 +165,15 @@ export function Admin() {
                       <th scope="col" class="px-4 py-3 font-medium">
                         {t('admin.columns.admin')}
                       </th>
+                      <th scope="col" class="px-4 py-3 font-medium">
+                        {t('admin.columns.actions')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody class="divide-edge divide-y">
                     <For each={data().users}>
                       {(row) => (
-                        <tr class="hover:bg-deep/30">
+                        <tr class="hover:bg-deep/30" classList={{ 'bg-deep/20': editing()?.id === row.id }}>
                           <td class="text-foam px-4 py-3 font-medium">{row.name}</td>
                           <td class="px-4 py-3">{row.email}</td>
                           <td class="px-4 py-3">
@@ -114,13 +186,35 @@ export function Admin() {
                                 type="checkbox"
                                 class="accent-aqua size-4"
                                 checked={row.is_admin}
-                                disabled={busyId() === row.id}
+                                disabled={busy()}
                                 onChange={(event) => {
                                   void toggleAdmin(row, event.currentTarget.checked)
                                 }}
                               />
                               <span class="sr-only">{t('admin.columns.admin')}</span>
                             </label>
+                          </td>
+                          <td class="px-4 py-3">
+                            <div class="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                class="text-aqua hover:underline"
+                                disabled={busy()}
+                                onClick={() => setEditing(row)}
+                              >
+                                {t('admin.actions.edit')}
+                              </button>
+                              <button
+                                type="button"
+                                class="text-sun hover:underline disabled:opacity-40"
+                                disabled={busy() || user()?.id === row.id}
+                                onClick={() => {
+                                  void removeUser(row)
+                                }}
+                              >
+                                {t('admin.actions.delete')}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       )}
