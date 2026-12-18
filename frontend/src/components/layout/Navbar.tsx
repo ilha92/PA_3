@@ -69,6 +69,9 @@ export function Navbar() {
             <NavLink label={t('navbar.home')} href="/" variant="masthead" />
             <NavLink label={t('navbar.explore')} href="/games" variant="masthead" />
             <NavLink label={t('navbar.journal')} href="/profile" variant="masthead" />
+            <Show when={auth.user()?.is_admin}>
+              <NavLink label={t('navbar.admin')} href="/admin" variant="masthead" />
+            </Show>
           </nav>
 
           <div class="ml-auto flex items-center gap-5">

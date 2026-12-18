@@ -5,6 +5,7 @@ export type AuthUser = {
   name: string
   email: string
   ambiance?: string
+  is_admin?: boolean
 }
 
 export type AuthProblem =

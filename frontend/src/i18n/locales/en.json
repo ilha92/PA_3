@@ -31,7 +31,8 @@
     "signOut": "Sign out",
     "languageSwitch": "Change language",
     "primaryNav": "Main navigation",
-    "profile": "My profile"
+    "profile": "My profile",
+    "admin": "Admin"
   },
   "hero": {
     "eyebrow": "Discover · Rate · Archive",
@@ -307,6 +308,29 @@
     "follow": "Follow",
     "following": "Following",
     "followError": "Unable to update this follow. Try again."
+  },
+  "admin": {
+    "meta": "Admin — Replay",
+    "eyebrow": "Administration",
+    "title": "Users",
+    "lead": "Registered accounts. Toggle Admin to grant or revoke access (you cannot remove your own admin role).",
+    "loading": "Loading users…",
+    "error": "Could not load users.",
+    "selfDemote": "You cannot remove your own admin access.",
+    "total": "{count} user(s)",
+    "yes": "Yes",
+    "no": "No",
+    "pagination": "User list pagination",
+    "prev": "Previous page",
+    "next": "Next page",
+    "pageStatus": "Page {current} of {last}",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "verified": "Email verified",
+      "since": "Joined",
+      "admin": "Admin"
+    }
   },
   "reviews": {
     "title": "Player reviews",

@@ -31,7 +31,8 @@
     "signOut": "Déconnexion",
     "languageSwitch": "Changer de langue",
     "primaryNav": "Navigation principale",
-    "profile": "Mon profil"
+    "profile": "Mon profil",
+    "admin": "Admin"
   },
   "hero": {
     "eyebrow": "Découvrir · Noter · Archiver",
@@ -307,6 +308,29 @@
     "follow": "Suivre",
     "following": "Abonné",
     "followError": "Impossible de mettre à jour l’abonnement. Réessaie."
+  },
+  "admin": {
+    "meta": "Administration — Replay",
+    "eyebrow": "Administration",
+    "title": "Utilisateurs",
+    "lead": "Liste des comptes inscrits. Coche « Admin » pour donner ou retirer les droits (tu ne peux pas te retirer toi-même).",
+    "loading": "Chargement des utilisateurs…",
+    "error": "Impossible de charger les utilisateurs.",
+    "selfDemote": "Tu ne peux pas retirer ton propre accès admin.",
+    "total": "{count} utilisateur(s)",
+    "yes": "Oui",
+    "no": "Non",
+    "pagination": "Pagination des utilisateurs",
+    "prev": "Page précédente",
+    "next": "Page suivante",
+    "pageStatus": "Page {current} sur {last}",
+    "columns": {
+      "name": "Nom",
+      "email": "E-mail",
+      "verified": "E-mail confirmé",
+      "since": "Inscrit le",
+      "admin": "Admin"
+    }
   },
   "reviews": {
     "title": "Avis des joueurs",
