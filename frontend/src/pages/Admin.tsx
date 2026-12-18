@@ -1,5 +1,5 @@
 import { useNavigate } from '@solidjs/router'
-import { createEffect, createResource, createSignal, For, Show } from 'solid-js'
+import { createEffect, createResource, createSignal, For, onMount, Show } from 'solid-js'
 import { useAuth } from '../auth'
 import { AdminUserForm } from '../components/admin/AdminUserForm'
 import { Footer } from '../components/layout/Footer'
@@ -16,19 +16,32 @@ import {
 
 export function Admin() {
   const { t } = useI18n()
-  const { user, ready } = useAuth()
+  const { user, ready, refresh } = useAuth()
   const navigate = useNavigate()
+  const canManage = () => Boolean(ready() && user()?.is_admin)
   const [page, setPage] = createSignal(1)
   const [busy, setBusy] = createSignal(false)
   const [editing, setEditing] = createSignal<AdminUserRow | null>(null)
   const [createKey, setCreateKey] = createSignal(0)
   const [error, setError] = createSignal('')
 
-  const [listing, { refetch }] = createResource(page, getAdminUsers)
+  const [listing, { refetch }] = createResource(
+    () => (canManage() ? page() : null),
+    (currentPage) => getAdminUsers(currentPage ?? 1),
+  )
+
+  onMount(() => {
+    void refresh()
+  })
 
   createEffect(() => {
     if (!ready()) return
-    if (!user()?.is_admin) navigate('/', { replace: true })
+    const current = user()
+    if (!current) {
+      navigate('/login', { replace: true })
+      return
+    }
+    if (!current.is_admin) navigate('/', { replace: true })
   })
 
   createEffect(() => {
@@ -92,6 +105,14 @@ export function Admin() {
     <>
       <Navbar />
       <main class="shell text-mist pt-24 pb-20">
+        <Show
+          when={canManage()}
+          fallback={
+            <p class="text-mist/80 mt-12 text-sm" role="status">
+              {t('admin.loading')}
+            </p>
+          }
+        >
         <header class="max-w-5xl">
           <p class="text-aqua text-[0.68rem] font-medium tracking-[0.22em] uppercase">
             {t('admin.eyebrow')}
@@ -255,6 +276,7 @@ export function Admin() {
               </Show>
             </div>
           )}
+        </Show>
         </Show>
       </main>
       <Footer />
