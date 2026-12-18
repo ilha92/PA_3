@@ -81,9 +81,10 @@ export function Admin() {
 
   async function removeUser(row: AdminUserRow) {
     if (!window.confirm(t('admin.deleteConfirm', { name: row.name }))) return
+    const editingId = editing()?.id
     await run(async () => {
       await deleteAdminUser(row.id)
-      if (editing()?.id === row.id) setEditing(null)
+      if (editingId === row.id) setEditing(null)
     })
   }
 

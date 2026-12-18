@@ -1,4 +1,4 @@
-import { createEffect, createSignal, Show } from 'solid-js'
+import { createEffect, createSignal, on, Show } from 'solid-js'
 import { useI18n } from '../../i18n'
 import type { AdminUserInput, AdminUserRow } from '../../services/admin'
 
@@ -23,22 +23,26 @@ export function AdminUserForm(props: Props) {
   const { t } = useI18n()
   const [form, setForm] = createSignal<AdminUserInput>(empty())
 
-  createEffect(() => {
-    props.resetToken
-    if (props.mode === 'create') {
-      setForm(empty())
-      return
-    }
-    const row = props.initial
-    if (!row) return
-    setForm({
-      name: row.name,
-      email: row.email,
-      password: '',
-      password_confirmation: '',
-      is_admin: row.is_admin,
-    })
-  })
+  createEffect(
+    on(
+      () => [props.mode, props.resetToken, props.initial?.id] as const,
+      () => {
+        if (props.mode === 'create') {
+          setForm(empty())
+          return
+        }
+        const row = props.initial
+        if (!row) return
+        setForm({
+          name: row.name,
+          email: row.email,
+          password: '',
+          password_confirmation: '',
+          is_admin: row.is_admin,
+        })
+      },
+    ),
+  )
 
   function patch<K extends keyof AdminUserInput>(key: K, value: AdminUserInput[K]) {
     setForm((current) => ({ ...current, [key]: value }))
